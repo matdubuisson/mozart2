@@ -45,7 +45,12 @@ template<class Value>
 UnstableNode BuildSupport<Derived>::buildVector(VM vm, const Vector<Value>& vector) {
   OzListBuilder builder(vm);
   for (Value value : vector) {
-    builder.push_back(vm, build<Value>(vm, value));
+    if constexpr (is_Vector_v<Value>)
+      builder.push_back(vm, buildVector(vm, value));
+    else if constexpr (is_Map_v<Value>)
+      builder.push_back(vm, buildMap(vm, value));
+    else
+      builder.push_back(vm, build<Value>(vm, value));
   }
   return builder.get(vm);
 }
