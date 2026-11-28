@@ -195,7 +195,7 @@ prepare
       DebuggerGUI at 'x-oz://system/DebuggerGUI'
    define
       Boot_Thread = {Boot.getInternal 'Thread'}
-         
+      
       if {Property.get 'oz.debugger'} == 'on' then
          if {Property.get 'oz.debugger.gui'} == 'on' then
             {Debugger.start DebuggerGUI.agent}
@@ -344,6 +344,16 @@ define
 
       %% Install error handler
       {RM apply(ErrorHandler)}
+
+      local
+         Boot_DebugInfoManager = {GetInternal 'DebugInfoManager'}
+      in
+         if {GET 'oz.debugger'} == 'on' then
+            {Boot_DebugInfoManager.enable}
+         else
+            {Boot_DebugInfoManager.disable}
+         end
+      end
 
       {RM apply(DebuggerFunctor)}
 
