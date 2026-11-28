@@ -422,24 +422,24 @@ size_t Thread::doRun(size_t maxInstructionsNumber) {
         case OpProcDebugInfo: {
           vm->getDebugInfoManager().signalSourceName(vm, getId(),
             DebugInfoManager::Type::Proc,
-            KPC(1), KPC(2), IntPC(3), IntPC(4));
-          advancePC(4);
+            KPC(1), KPC(2), IntPC(3), IntPC(4), IntPC(5));
+          advancePC(5);
           break;
         }
 
         case OpFunDebugInfo: {
           vm->getDebugInfoManager().signalSourceName(vm, getId(),
             DebugInfoManager::Type::Fun,
-            KPC(1), KPC(2), IntPC(3), IntPC(4));
-          advancePC(4);
+            KPC(1), KPC(2), IntPC(3), IntPC(4), IntPC(5));
+          advancePC(5);
           break;
         }
 
         case OpLazyFunDebugInfo: {
           vm->getDebugInfoManager().signalSourceName(vm, getId(),
             DebugInfoManager::Type::LazyFun,
-            KPC(1), KPC(2), IntPC(3), IntPC(4));
-          advancePC(4);
+            KPC(1), KPC(2), IntPC(3), IntPC(4), IntPC(5));
+          advancePC(5);
           break;
         }
 
