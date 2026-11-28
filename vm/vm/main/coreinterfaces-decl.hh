@@ -329,7 +329,6 @@ struct Interface<Callable>:
   ImplementedBy<Abstraction, Object, BuiltinProcedure>,
   NoAutoReflectiveCalls {
 
-  inline
   size_t getId(RichNode self, VM vm) {
     return SIZE_MAX;
   }
