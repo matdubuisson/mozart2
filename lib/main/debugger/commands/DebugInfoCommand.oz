@@ -78,6 +78,7 @@ local
   in
     {DisplayCSV
       [
+        "Index   "
         "Id      " "KindId  " "GenerationId"
         
         "Type    "
@@ -92,6 +93,8 @@ local
       end
       proc {$ Value ?Result}
         case Value of sourceName(
+          abstractionIndex: AbstractionIndex
+
           id: Id
           kindId: KindId
           generationId: GenerationId
@@ -103,6 +106,8 @@ local
           column: Column
         ) then
           Result = [
+            {Int.toString AbstractionIndex $}
+
             {Int.toString Id $}
             {Int.toString KindId $}
             {Int.toString GenerationId $}

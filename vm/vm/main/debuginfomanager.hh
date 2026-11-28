@@ -55,6 +55,7 @@ UnstableNode DebugInfoManager::buildIdentifiedSourceName(VM vm, const Identified
   return buildRecord(vm,
     buildArity(vm,
       "sourceName",
+      "abstractionIndex",
       "column",
       "filename",
       "generationId",
@@ -63,6 +64,7 @@ UnstableNode DebugInfoManager::buildIdentifiedSourceName(VM vm, const Identified
       "name",
       "type"
     ),
+    mozart::build(vm, name.abstractionIndex),
     mozart::build(vm, name.column),
     mozart::build(vm, name.filename.c_str()),
     mozart::build(vm, name.group.generationId),
@@ -164,7 +166,8 @@ void DebugInfoManager::signalAbstraction(VM vm, Id threadId, UnstableNode& abstr
   }
 }
 
-void DebugInfoManager::attachSourceName(Id threadId, Id objectId, Id objectKindId, Id objectGenerationId, SourceName name) {
+void DebugInfoManager::attachSourceName(Id threadId, Id objectId, Id objectKindId, Id objectGenerationId,
+  size_t abstractionIndex, SourceName name) {
   if (!enabled) return;
 
   assert(tsnm.contains(threadId));
@@ -175,7 +178,7 @@ void DebugInfoManager::attachSourceName(Id threadId, Id objectId, Id objectKindI
   IdentifiedSourceNamesMap& map = stack.back();
   if (!map.contains(objectId))
     map.insert({objectId, IdentifiedSourceNames()});
-  map.at(objectId).push_back(IdentifiedSourceName(name,
+  map.at(objectId).push_back(IdentifiedSourceName(name, abstractionIndex,
     GroupIdentity(objectKindId, objectGenerationId)));
 }
 
@@ -195,18 +198,20 @@ void DebugInfoManager::attachSourceNames(VM vm, Id threadId, StableNode*& abstra
 
       UnstableNode& node = XPC(i - 1);
 
-      AdvancedIdentifiable advancedIdentifiable = AdvancedIdentifiable(node);
-      if (advancedIdentifiable.is(vm)) {
-        attachSourceName(threadId,
-          advancedIdentifiable.getId(vm),
-          advancedIdentifiable.getKindId(vm),
-          advancedIdentifiable.getGenerationId(vm),
-          names[i]);
-      } else {
-        Identifiable identifiable = Identifiable(node);
-        if (identifiable.is(vm)) {
-          attachSourceName(threadId, identifiable.getId(vm), names[i]);
+      Identifiable identifiable = Identifiable(node);
+      if (identifiable.is(vm)) {
+        size_t kindId = SIZE_MAX, generationId = 0;
+
+        AdvancedIdentifiable advancedIdentifiable = AdvancedIdentifiable(node);
+        if (advancedIdentifiable.is(vm)) {
+          kindId = advancedIdentifiable.getKindId(vm);
+          generationId = advancedIdentifiable.getGenerationId(vm);
         }
+
+        attachSourceName(threadId,
+          identifiable.getId(vm),
+          kindId, generationId,
+          abstractionIndex, names[i]);
       }
 
       #undef XPC

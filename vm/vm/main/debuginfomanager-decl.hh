@@ -68,9 +68,10 @@ public:
   UnstableNode buildSourceName(VM vm, const SourceName& name);
 
   struct IdentifiedSourceName : public SourceName {
-    IdentifiedSourceName(SourceName sourceName, GroupIdentity group) :
-      SourceName(sourceName), group(group) {}
+    IdentifiedSourceName(SourceName sourceName, size_t abstractionIndex, GroupIdentity group) :
+      SourceName(sourceName), abstractionIndex(abstractionIndex), group(group) {}
 
+    size_t abstractionIndex;
     GroupIdentity group;
   };
 
@@ -140,12 +141,8 @@ public:
 
 public:
   inline
-  void attachSourceName(Id threadId, Id objectId, Id objectKindId, Id objectGenerationId, SourceName name);
-
-  inline
-  void attachSourceName(Id threadId, Id objectId, SourceName name) {
-    attachSourceName(threadId, objectId, SIZE_MAX, SIZE_MAX, name);
-  }
+  void attachSourceName(Id threadId, Id objectId, Id objectKindId, Id objectGenerationId,
+    size_t abstractionIndex, SourceName name);
 
   inline
   void attachSourceNames(VM vm, Id threadId, StableNode*& abstraction, ProgramCounter& PC, XRegArray*& xregs);
