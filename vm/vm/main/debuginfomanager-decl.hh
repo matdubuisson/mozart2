@@ -98,7 +98,7 @@ public:
   using ThreadSourceNamesMap = Map<Id, ThreadSourceNames>;
 
 public:
-  DebugInfoManager() : enabled(true), tsnm(ThreadSourceNamesMap()) {}
+  DebugInfoManager() : enabled(false), tsnm(ThreadSourceNamesMap()) {}
 
 public:
   void enable() {
