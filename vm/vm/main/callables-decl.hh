@@ -250,6 +250,15 @@ private:
   inline
   void fillCodeAreaCache(VM vm);
 
+public:
+  size_t getIndex(VM vm) {
+    return index;
+  }
+
+  void setIndex(VM vm, size_t newIndex) {
+    index = newIndex;
+  }
+
 private:
   GlobalNode* _gnode;
 
@@ -262,6 +271,9 @@ private:
   ProgramCounter _start;
   size_t _Xcount;
   StaticArray<StableNode> _Ks;
+
+  size_t index; // Each abstraction might have an unique index attribute by debuginfos created by the compiler
+                // The goal is to help the debugger and the VM to distinguish abstractions from each other
 };
 
 #ifndef MOZART_GENERATOR

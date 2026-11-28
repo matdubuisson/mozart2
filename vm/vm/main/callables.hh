@@ -101,7 +101,7 @@ void BuiltinProcedure::printReprToStream(VM vm, std::ostream& out,
 #include "Abstraction-implem.hh"
 
 Abstraction::Abstraction(VM vm, size_t Gc, RichNode body) :
-  WithHome(vm), _gnode(nullptr), _Gc(Gc) {
+  WithHome(vm), _gnode(nullptr), _Gc(Gc), index(SIZE_MAX) {
 
   _body.init(vm, body);
   _codeAreaCacheValid = false;
@@ -122,6 +122,7 @@ Abstraction::Abstraction(VM vm, size_t Gc, GR gr, Abstraction& from) :
   _codeAreaCacheValid = false;
 
   gr->copyStableNodes(getElementsArray(), from.getElementsArray(), Gc);
+  index = from.index;
 }
 
 atom_t Abstraction::getPrintName(VM vm) {
