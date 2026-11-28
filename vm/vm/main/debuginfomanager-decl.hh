@@ -82,20 +82,14 @@ public:
 
   using IdentifiedSourceNames = Vector<IdentifiedSourceName>;
   using IdentifiedSourceNamesMap = Map<Id, IdentifiedSourceNames>;
-  
-  struct SourceNamesMaps {
-    SourceNamesMap abstractionsMap;
-    IdentifiedSourceNamesMap variablesMap;
-  };
 
-  static inline
-  UnstableNode buildSourceNamesMaps(VM vm, const SourceNamesMaps& snms);
-
-  using SourceNamesMapsStack = Vector<SourceNamesMaps>;
+  using SourceNamesMapsStack = Vector<IdentifiedSourceNamesMap>;
 
   struct ThreadSourceNames {
+    size_t currentIndex;
     SourceNames currentNames;
-    SourceNamesMapsStack stack;
+
+    SourceNamesMapsStack variablesMapsStack;
   };
 
   static inline
@@ -104,7 +98,7 @@ public:
   using ThreadSourceNamesMap = Map<Id, ThreadSourceNames>;
 
 public:
-  DebugInfoManager() : enabled(false), tsnm(ThreadSourceNamesMap()) {}
+  DebugInfoManager() : enabled(true), tsnm(ThreadSourceNamesMap()) {}
 
 public:
   void enable() {
@@ -139,7 +133,7 @@ public:
 public:
   inline
   void signalSourceName(VM vm, Id threadId, Type type,
-    StableNode& name, StableNode& filename, size_t line, size_t column);
+    StableNode& name, StableNode& filename, size_t line, size_t column, size_t index = SIZE_MAX);
 
   inline
   void signalAbstraction(VM vm, Id threadId, UnstableNode& abstraction);
@@ -171,7 +165,7 @@ public:
   const SourceNames& getAbstractionSourceNames(Id threadId, Id objectId);
 
   inline
-  const SourceNamesMap getAbstractions();
+  const SourceNamesMap& getAbstractions();
 
 public:
   inline
@@ -183,6 +177,7 @@ public:
 
 private:
   bool enabled;
+  SourceNamesMap abstractionsMap;
   ThreadSourceNamesMap tsnm;
 };
 
