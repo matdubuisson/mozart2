@@ -41,9 +41,9 @@ prepare
    Continuations = c(vDebugEntry: 4
                      vDebugExit: 4
                      vDebugInfo: 6
-                     vProcDebugInfo: 4
-                     vFunDebugInfo: 4
-                     vLazyFunDebugInfo: 4
+                     vProcDebugInfo: 5
+                     vFunDebugInfo: 5
+                     vLazyFunDebugInfo: 5
                      vArgDebugInfo: 4
                      vOptimizedDebugInfo: 3
                      vMakePermanent: 3
@@ -776,12 +776,12 @@ define
             Emitter, DebugExit(Coord Kind)
          [] vDebugInfo(_ Name Path Type Coord _) then
             Emitter, DebugInfo(Name Path Type Coord)
-         [] vProcDebugInfo(_ Name Coord _) then
-            Emitter, ProcDebugInfo(Name Coord)
-         [] vFunDebugInfo(_ Name Coord _) then
-            Emitter, FunDebugInfo(Name Coord)
-         [] vLazyFunDebugInfo(_ Name Coord _) then
-            Emitter, LazyFunDebugInfo(Name Coord)
+         [] vProcDebugInfo(_ Name Coord Count _) then
+            Emitter, ProcDebugInfo(Name Coord Count)
+         [] vFunDebugInfo(_ Name Coord Count _) then
+            Emitter, FunDebugInfo(Name Coord Count)
+         [] vLazyFunDebugInfo(_ Name Coord Count _) then
+            Emitter, LazyFunDebugInfo(Name Coord Count)
          [] vArgDebugInfo(_ Name Coord _) then
             Emitter, ArgDebugInfo(Name Coord)
          [] vOptimizedDebugInfo(_ Type _) then
@@ -1429,22 +1429,22 @@ define
          Emitter, Emit(debugInfo(Name Path Type FileName Line Column))
       end
 
-      meth ProcDebugInfo(Name Coord)
+      meth ProcDebugInfo(Name Coord Count)
          FileName = Coord.1 Line = Coord.2 Column = Coord.3
       in
-         Emitter, Emit(procDebugInfo(Name FileName Line Column))
+         Emitter, Emit(procDebugInfo(Name FileName Line Column Count))
       end
 
-      meth FunDebugInfo(Name Coord)
+      meth FunDebugInfo(Name Coord Count)
          FileName = Coord.1 Line = Coord.2 Column = Coord.3
       in
-         Emitter, Emit(funDebugInfo(Name FileName Line Column))
+         Emitter, Emit(funDebugInfo(Name FileName Line Column Count))
       end
 
-      meth LazyFunDebugInfo(Name Coord)
+      meth LazyFunDebugInfo(Name Coord Count)
          FileName = Coord.1 Line = Coord.2 Column = Coord.3
       in
-         Emitter, Emit(lazyFunDebugInfo(Name FileName Line Column))
+         Emitter, Emit(lazyFunDebugInfo(Name FileName Line Column Count))
       end
 
       meth ArgDebugInfo(Name Coord)

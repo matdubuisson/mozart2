@@ -302,9 +302,9 @@ define
       [] clear(R=y(_)) then clearY(R)
 
       [] debugInfo(Name FileName Line Column Type) then debugInfo(k(Name) k(FileName) Line Column k(Type))
-      [] procDebugInfo(Name FileName Line Column) then procDebugInfo(k(Name) k(FileName) Line Column)
-      [] funDebugInfo(Name FileName Line Column) then funDebugInfo(k(Name) k(FileName) Line Column)
-      [] lazyFunDebugInfo(Name FileName Line Column) then lazyFunDebugInfo(k(Name) k(FileName) Line Column)
+      [] procDebugInfo(Name FileName Line Column Count) then procDebugInfo(k(Name) k(FileName) Line Column Count)
+      [] funDebugInfo(Name FileName Line Column Count) then funDebugInfo(k(Name) k(FileName) Line Column Count)
+      [] lazyFunDebugInfo(Name FileName Line Column Count) then lazyFunDebugInfo(k(Name) k(FileName) Line Column Count)
       [] argDebugInfo(Name FileName Line Column) then
          argDebugInfo(k(Name) k(FileName) Line Column)
       [] optimizedDebugInfo(Type) then optimizedDebugInfo(k(Type))

@@ -448,6 +448,7 @@ define
          ArgCounter          % temporarily used while transforming method heads
          reporter
          state
+         AbstractionsCounter
 
       meth init(TopLevel Reporter State)
          BA <- {New BindingAnalysis init(TopLevel Reporter State)}
@@ -455,6 +456,7 @@ define
          AdditionalImports <- nil
          reporter <- Reporter
          state <- State
+         AbstractionsCounter <- 0
       end
 
       meth unnestQuery(Query ?GVs ?GS ?FreeGVs)
@@ -537,7 +539,10 @@ define
 
          if PrintName == unit orelse Coord == unit then End
          else
-            {New Core.procDebugInfo init(PrintName Coord)}|
+            Count = @AbstractionsCounter
+         in
+            AbstractionsCounter := Count + 1
+            {New Core.procDebugInfo init(PrintName Coord Count)}|
                Unnester, UnnestArgDebugInfos(PrintName Coord FEs End $)
          end
       end
@@ -547,10 +552,16 @@ define
 
          if PrintName == unit orelse Coord == unit then End
          else
-            NewEnd = {New Core.argDebugInfo init('$' Coord)}|End
+            Count = @AbstractionsCounter
          in
-            {New Core.funDebugInfo init(PrintName Coord)}|
-               Unnester, UnnestArgDebugInfos(PrintName Coord FEs NewEnd $)
+            AbstractionsCounter := Count + 1
+
+            local
+               NewEnd = {New Core.argDebugInfo init('$' Coord)}|End
+            in
+               {New Core.funDebugInfo init(PrintName Coord Count)}|
+                  Unnester, UnnestArgDebugInfos(PrintName Coord FEs NewEnd $)
+            end
          end
       end
 
@@ -559,10 +570,16 @@ define
 
          if PrintName == unit orelse Coord == unit then End
          else
-            NewEnd = {New Core.argDebugInfo init('$' Coord)}|End
+            Count = @AbstractionsCounter
          in
-            {New Core.lazyFunDebugInfo init(PrintName Coord)}|
-               Unnester, UnnestArgDebugInfos(PrintName Coord FEs NewEnd $)
+            AbstractionsCounter := Count + 1
+            
+            local
+               NewEnd = {New Core.argDebugInfo init('$' Coord)}|End
+            in
+               {New Core.lazyFunDebugInfo init(PrintName Coord Count)}|
+                  Unnester, UnnestArgDebugInfos(PrintName Coord FEs NewEnd $)
+            end
          end
       end
 

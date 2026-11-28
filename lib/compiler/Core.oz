@@ -292,39 +292,42 @@ define
    class ProcDebugInfo
       from Statement Annotate.debugInfo StaticAnalysis.debugInfo CodeGen.procDebugInfo
       prop final
-      attr name: unit coord: unit
-      meth init(Name Coord)
+      attr name: unit coord: unit count: unit
+      meth init(Name Coord Count)
          name <- Name
          coord <- Coord
+         count <- Count
       end
       meth output(R $)
-         '% procDebugInfo '#@name#' '#@coord
+         '% procDebugInfo '#@name#' '#@coord#' '#@count
       end
    end
 
    class FunDebugInfo
       from Statement Annotate.debugInfo StaticAnalysis.debugInfo CodeGen.funDebugInfo
       prop final
-      attr name: unit coord: unit
-      meth init(Name Coord)
+      attr name: unit coord: unit count: unit
+      meth init(Name Coord Count)
          name <- Name
          coord <- Coord
+         count <- Count
       end
       meth output(R $)
-         '% funDebugInfo '#@name#' '#@coord
+         '% funDebugInfo '#@name#' '#@coord#' '#@count
       end
    end
 
    class LazyFunDebugInfo
       from Statement Annotate.debugInfo StaticAnalysis.debugInfo CodeGen.lazyFunDebugInfo
       prop final
-      attr name: unit coord: unit
-      meth init(Name Coord)
+      attr name: unit coord: unit count: unit
+      meth init(Name Coord Count)
          name <- Name
          coord <- Coord
+         count <- Count
       end
       meth output(R $)
-         '% lazyFunDebugInfo '#@name#' '#@coord
+         '% lazyFunDebugInfo '#@name#' '#@coord#' '#@count
       end
    end
 

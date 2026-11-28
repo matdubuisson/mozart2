@@ -778,7 +778,7 @@ define
    class CodeGenProcDebugInfo from CodeGenStatement
       meth codeGen(CS VHd VTl)
          if {CS.state getSwitch(debugInfo $)} then
-            VHd = vProcDebugInfo(_ @name @coord VTl)
+            VHd = vProcDebugInfo(_ @name @coord @count VTl)
          else VHd = VTl end
       end
    end
@@ -786,7 +786,7 @@ define
    class CodeGenFunDebugInfo from CodeGenStatement
       meth codeGen(CS VHd VTl)
          if {CS.state getSwitch(debugInfo $)} then
-            VHd = vFunDebugInfo(_ @name @coord VTl)
+            VHd = vFunDebugInfo(_ @name @coord @count VTl)
          else VHd = VTl end
       end
    end
@@ -794,7 +794,7 @@ define
    class CodeGenLazyFunDebugInfo from CodeGenStatement
       meth codeGen(CS VHd VTl)
          if {CS.state getSwitch(debugInfo $)} then
-            VHd = vLazyFunDebugInfo(_ @name @coord VTl)
+            VHd = vLazyFunDebugInfo(_ @name @coord @count VTl)
          else VHd = VTl end
       end
    end
