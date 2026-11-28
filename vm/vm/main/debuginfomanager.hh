@@ -124,12 +124,14 @@ size_t DebugInfoManager::getStackSize(Id threadId) {
 
 void DebugInfoManager::pushMap(Id threadId) {
   assert(tsnm.contains(threadId));
+  // std::printf("PUSH\n");
   tsnm.at(threadId).stack.push_back(SourceNamesMaps());
 }
 
 void DebugInfoManager::popMap(Id threadId) {
   assert(tsnm.contains(threadId));
-  tsnm.at(threadId).stack.pop_back();
+  // std::printf("POP\n");
+  // tsnm.at(threadId).stack.pop_back();
 }
 
 void DebugInfoManager::signalSourceName(VM vm, Id threadId, Type type,
@@ -176,6 +178,8 @@ void DebugInfoManager::signalAbstraction(VM vm, Id threadId, UnstableNode& abstr
 void DebugInfoManager::attachSourceName(Id threadId, Id objectId, Id objectKindId, Id objectGenerationId, SourceName name) {
   if (!enabled) return;
 
+  // std::printf("Link %ld to %s\n", objectId, name.name.c_str());
+
   assert(tsnm.contains(threadId));
   
   SourceNamesMapsStack& stack = tsnm.at(threadId).stack;
@@ -195,11 +199,22 @@ void DebugInfoManager::attachSourceNames(VM vm, Id threadId, StableNode*& abstra
   
   if (containsAbstractionSourceNames(threadId, abstractionId)) {
     const SourceNames& names = getAbstractionSourceNames(threadId, abstractionId);
-    size_t index = 0;
-    for (const SourceName& name : names) {
-      #define XPC(offset) (*xregs)[PC[offset]]
+    
+    std::printf("This abstraction %ld: %s\n", abstractionId, names[0].name.c_str());
 
-      UnstableNode& node = XPC(index++);
+    for (size_t i = 1; i < names.size(); i++) {
+      // #define XPC(offset) (*xregs)[PC[offset]]
+      #define XPC(offset) (*xregs)[offset]
+
+      std::printf("Try to attach %s to %ld\n", names[i].name.c_str(), i - 1);
+      UnstableNode& node = XPC(i - 1);
+
+      if (node.type() == OptVar::type())
+        std::printf("Id %ld with optVar\n", abstractionId);
+      else if (node.type() == Variable::type())
+        std::printf("Id %ld with Var\n", abstractionId);
+      else if (node.type() == Cons::type())
+        std::printf("Id %ld with Cons\n", abstractionId);
 
       AdvancedIdentifiable advancedIdentifiable = AdvancedIdentifiable(node);
       if (advancedIdentifiable.is(vm)) {
@@ -207,11 +222,11 @@ void DebugInfoManager::attachSourceNames(VM vm, Id threadId, StableNode*& abstra
           advancedIdentifiable.getId(vm),
           advancedIdentifiable.getKindId(vm),
           advancedIdentifiable.getGenerationId(vm),
-          name);
+          names[i]);
       } else {
         Identifiable identifiable = Identifiable(node);
         if (identifiable.is(vm))
-          attachSourceName(threadId, identifiable.getId(vm), name);
+          attachSourceName(threadId, identifiable.getId(vm), names[i]);
       }
 
       #undef XPC
