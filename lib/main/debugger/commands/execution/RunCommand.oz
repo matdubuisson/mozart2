@@ -44,7 +44,7 @@ local
 
       % Custom return here
       PreemptionDone = false
-      NewWatchedListIds = Ids
+      NewTrackedIds = Ids
     else
       {DefaultReturn}
     end

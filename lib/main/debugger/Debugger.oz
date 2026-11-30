@@ -43,7 +43,7 @@ define
   TAB = "\t"
   TRYHELP = ", try help to get more details"
 
-  proc {Loop PreemptionDone WatchedListIds DebuggerGUIAgent}
+  proc {Loop PreemptionDone TrackedIds TrackedNames DebuggerGUIAgent}
     This = {Boot_Thread.this $}
     ThisId = {Boot_Thread.getId This $}
 
@@ -61,10 +61,11 @@ define
 
     \insert Reachability
 
-    proc {ProcessCommand ExecutionMode WatchedListIds ?PreemptionDone ?NewWatchedListIds}
+    proc {ProcessCommand ExecutionMode TrackedIds ?PreemptionDone ?NewTrackedIds ?NewTrackedNames}
       proc {DefaultReturn}
         PreemptionDone = false
-        NewWatchedListIds = WatchedListIds
+        NewTrackedIds = TrackedIds
+        NewTrackedNames = TrackedNames
       end
 
       proc {ContinueReturn Arguments}
@@ -74,9 +75,12 @@ define
       proc {PreemptionReturn}
         {Boot_Thread.preempt This}
         PreemptionDone = true
-        NewWatchedListIds = WatchedListIds
+        NewTrackedIds = TrackedIds
+        NewTrackedNames = TrackedNames
       end
     in
+      NewTrackedNames = TrackedNames % TODO
+
       /*
         It ensures the debugger will not be preempted during its analysis
         and so risking to produce an inconsistent result. However it is
@@ -176,26 +180,28 @@ define
     end
 
     proc {CommandReturn}
-      NewWatchedListIds
+      NewTrackedIds
+      NewTrackedNames
       PreemptionDone
     in
-      {ProcessCommand ExecutionMode WatchedListIds PreemptionDone NewWatchedListIds}
-      {Loop PreemptionDone NewWatchedListIds DebuggerGUIAgent}
+      {ProcessCommand ExecutionMode TrackedIds PreemptionDone NewTrackedIds NewTrackedNames}
+      {Loop PreemptionDone NewTrackedIds NewTrackedNames DebuggerGUIAgent}
     end
 
     proc {DefaultReturn}
       {Boot_Thread.preempt This}
-      {Loop true WatchedListIds DebuggerGUIAgent}
+      {Loop true TrackedIds TrackedNames DebuggerGUIAgent}
     end
 
     proc {SystemReturn}
       {PrintLn "SYSTEM"}
-      NewWatchedListIds
+      NewTrackedIds
+      NewTrackedNames
       PreemptionDone
     in
-      {ProcessCommand ExecutionMode WatchedListIds PreemptionDone NewWatchedListIds}
+      {ProcessCommand ExecutionMode TrackedIds PreemptionDone NewTrackedIds NewTrackedNames}
       {Boot_Thread.preempt This}
-      {Loop PreemptionDone NewWatchedListIds DebuggerGUIAgent}
+      {Loop PreemptionDone NewTrackedIds NewTrackedNames DebuggerGUIAgent}
     end
   in
     if {Boot_Thread.isPreemptible This $} == false then
@@ -226,8 +232,8 @@ define
       if IsTrackingTriggered then
         {PrintWarning "Tracking triggered"}
 
-        if PreemptionDone andthen WatchedListIds \= nil then
-          Lists = {Boot_Introspection.getLists WatchedListIds $}
+        if PreemptionDone andthen TrackedIds \= nil then
+          Lists = {Boot_Introspection.getLists TrackedIds $}
         in
           if Lists \= nil then
             {DisplayCSV
@@ -274,14 +280,19 @@ define
       {Boot_Thread.setPreemptible This false}
       {Boot_Thread.setPriority This system}
 
-      {Loop true nil DebuggerGUIAgent}
+      {Loop true nil nil DebuggerGUIAgent}
     end
   end
 in
   skip
 end
 
-
+/**
+debuginfo target <index> <name>
+debuginfo targets
+  <namei> <id>
+  <namej> <none>
+*/
 
 
 
