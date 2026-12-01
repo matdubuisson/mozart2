@@ -68,19 +68,17 @@ define
         NewTrackedNames = TrackedNames
       end
 
-      proc {ContinueReturn Arguments}
-        \insert ./commands/execution/ContinueCommand
-      end
-
       proc {PreemptionReturn}
         {Boot_Thread.preempt This}
         PreemptionDone = true
         NewTrackedIds = TrackedIds
         NewTrackedNames = TrackedNames
       end
-    in
-      NewTrackedNames = TrackedNames % TODO
 
+      proc {ContinueReturn Arguments}
+        \insert ./commands/execution/ContinueCommand
+      end
+    in
       /*
         It ensures the debugger will not be preempted during its analysis
         and so risking to produce an inconsistent result. However it is
@@ -155,8 +153,7 @@ define
 
           % Debuginfo analysis
           [] "debuginfo" then
-            \insert ./commands/DebugInfoCommand
-            {DefaultReturn}
+            \insert ./commands/debugInfo/DebugInfoCommand
 
           % Program execution control
           [] "run" then
@@ -286,177 +283,3 @@ define
 in
   skip
 end
-
-/**
-debuginfo target <index> <name>
-debuginfo targets
-  <namei> <id>
-  <namej> <none>
-*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
