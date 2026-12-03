@@ -221,6 +221,12 @@ define
     %   {PrintWarning "GC DONE"}
     % end
 
+    local
+      \insert ./commands/debugInfo/DebugInfoWatcher
+    in
+      {LookForNames TrackedNames}
+    end
+
     case ExecutionMode of normal then {CommandReturn}
     [] onlySystem then {SystemReturn}
     [] limitedSchedules then {DefaultReturn}
@@ -283,3 +289,11 @@ define
 in
   skip
 end
+
+
+
+
+
+
+
+
