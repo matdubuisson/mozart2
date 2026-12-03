@@ -75,6 +75,12 @@ define
         NewTrackedNames = TrackedNames
       end
 
+      proc {CustomReturn TrackedIds TrackedNames}
+        PreemptionDone = false
+        NewTrackedIds = TrackedIds
+        NewTrackedNames = TrackedNames
+      end
+
       proc {ContinueReturn Arguments}
         \insert ./commands/execution/ContinueCommand
       end
@@ -289,6 +295,7 @@ define
 in
   skip
 end
+
 
 
 

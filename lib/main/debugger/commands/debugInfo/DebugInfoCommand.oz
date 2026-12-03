@@ -183,9 +183,9 @@ local
         {PrintError "The provided index '"#I#"' is not an integer"}
         {DefaultReturn}
       else
-        PreemptionDone = false
-        NewTrackedIds = TrackedIds
         NewTrackedNames = track(index:Index name:{String.toAtom Name $})|TrackedNames
+      in
+        {CustomReturn TrackedIds NewTrackedNames}
       end
     else
       {DisplayTrackOptions}

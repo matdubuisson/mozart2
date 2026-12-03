@@ -42,9 +42,7 @@ local
       {Boot_EventManager.track variable bound none Ids}
       {Boot_Scheduler.runUntilTrackingTriggered}
 
-      % Custom return here
-      PreemptionDone = false
-      NewTrackedIds = Ids
+      {CustomReturn Ids TrackedNames}
     else
       {DefaultReturn}
     end

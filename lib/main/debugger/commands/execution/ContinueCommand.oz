@@ -3,8 +3,6 @@ local
     {DisplayFrame "Continue command without arguments" [
       "'empty'" "Continue the program execution by preempting the debugger thread once"
     ]}
-
-    {DefaultReturn}
   end
 in
   case Arguments of nil then
@@ -15,7 +13,8 @@ in
       {DisplayOptions}
     else
       {PrintUnexpectedOptionError Argument}
-      {DefaultReturn}
     end
+
+    {DefaultReturn}
   end
 end
