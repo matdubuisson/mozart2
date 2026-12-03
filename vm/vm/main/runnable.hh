@@ -107,7 +107,7 @@ Runnable::Runnable(VM vm, Space* space, ThreadPriority priority) :
   _space->notifyThreadCreated();
 
   vm->threads.insert(this);
-  vm->getDebugInfoManager().insertStack(getId());
+  vm->getDebugInfoManager().insertContext(getId());
   vm->announceRunnable(this,
     VirtualMachineEventManager::RunnableAnnounce::Created);
 }
@@ -133,7 +133,7 @@ Runnable::Runnable(GR gr, Runnable& from) :
   if (!_dead) {
     vm->threads.insert(this);
   } else {
-    vm->getDebugInfoManager().removeStack(getId());
+    vm->getDebugInfoManager().removeContext(getId());
   }
 }
 
@@ -280,7 +280,7 @@ void Runnable::dispose() {
   _dead = true;
 
   // vm->threads.remove(this);
-  vm->getDebugInfoManager().removeStack(getId());
+  vm->getDebugInfoManager().removeContext(getId());
   vm->announceRunnable(this,
     VirtualMachineEventManager::RunnableAnnounce::Collected);
 }

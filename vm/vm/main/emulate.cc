@@ -1337,15 +1337,6 @@ void Thread::pushFrame(VM vm, StableNode* abstraction,
                        DebugEntry&& debugEntry) {
   stack.push_front_new(vm, abstraction, PC, yregCount, yregs, gregs, kregs,
                        getGroupIdentity(), std::move(debugEntry));
-
-  // std::printf("A0\n");
-  Id id = getId();
-  DebugInfoManager& manager = vm->getDebugInfoManager();
-  // while (manager.getStackSize(id) < stack.size()) {
-  //   // std::printf("PUSH: %ld vs %ld\n", manager.getStackSize(id), stack.size());
-    manager.pushMap(id);
-  // }
-  // std::printf("B0\n");
 }
 
 void Thread::popFrame(VM vm, StableNode*& abstraction,
@@ -1368,15 +1359,6 @@ void Thread::popFrame(VM vm, StableNode*& abstraction,
   debugEntry = std::move(entry.debugEntry);
 
   stack.remove_front(vm);
-
-  // std::printf("A1\n");
-  Id id = getId();
-  DebugInfoManager& manager = vm->getDebugInfoManager();
-  // while (manager.getStackSize(id) > stack.size()) {
-  //   // std::printf("POP: %ld vs %ld\n", manager.getStackSize(id), stack.size());
-    manager.popMap(id);
-  // }
-  // std::printf("B1\n");
 }
 
 void Thread::getFrame(VM vm, StableNode*& abstraction,
@@ -1465,11 +1447,6 @@ void Thread::call(RichNode target, size_t actualArity, bool isTailCall,
     VirtualMachineEventManager::RunnableAnnounce::Calling);
 
   DebugInfoManager& manager = vm->getDebugInfoManager();
-
-  if (isTailCall) {
-    manager.popMap(getId());
-    manager.pushMap(getId());
-  }
 
   manager.attachSourceNames(vm, getId(), abstraction, PC, xregs);
 }

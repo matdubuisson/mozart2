@@ -84,22 +84,15 @@ public:
   using IdentifiedSourceNames = Vector<IdentifiedSourceName>;
   using IdentifiedSourceNamesMap = Map<Id, IdentifiedSourceNames>;
 
-  using SourceNamesMapsStack = Vector<IdentifiedSourceNamesMap>;
-
-  struct ThreadSourceNames {
+  struct ThreadContext {
     size_t currentIndex;
     SourceNames currentNames;
-
-    SourceNamesMapsStack variablesMapsStack;
   };
 
-  static inline
-  UnstableNode buildThreadSourceNames(VM vm, const ThreadSourceNames& tsns);
-
-  using ThreadSourceNamesMap = Map<Id, ThreadSourceNames>;
+  using ThreadContextsMap = Map<Id, ThreadContext>;
 
 public:
-  DebugInfoManager() : enabled(false), tsnm(ThreadSourceNamesMap()) {}
+  DebugInfoManager() : enabled(false), tsnm(ThreadContextsMap()) {}
 
 public:
   void enable() {
@@ -110,26 +103,20 @@ public:
     enabled = false;
   }
 
-  const ThreadSourceNamesMap& getThreadSourceNamesMap() {
+  bool isEnabled() {
+    return enabled;
+  }
+
+  const ThreadContextsMap& getThreadContextsMap() {
     return tsnm;
   }
 
 public:
   inline
-  void insertStack(Id threadId);
+  void insertContext(Id threadId);
 
   inline
-  void removeStack(Id threadId);
-
-  inline
-  size_t getStackSize(Id threadId);
-
-public:
-  inline
-  void pushMap(Id threadId);
-
-  inline
-  void popMap(Id threadId);
+  void removeContext(Id threadId);
 
 public:
   inline
@@ -149,17 +136,23 @@ public:
 
 public:
   inline
-  const IdentifiedSourceNames getSourceNames(Id threadId, Id objectId);
+  bool containsVariable(Id objectId);
 
   inline
-  const IdentifiedSourceNamesMap getVariables();
+  const IdentifiedSourceNames& getSourceNames(Id objectId);
+
+  inline
+  const IdentifiedSourceNamesMap& getVariables();
+
+  inline
+  void clearVariables();
 
 public:
   inline
-  bool containsAbstractionSourceNames(Id threadId, Id objectId);
+  bool containsAbstraction(Id objectId);
 
   inline
-  const SourceNames& getAbstractionSourceNames(Id threadId, Id objectId);
+  const SourceNames& getAbstractionSourceNames(Id objectId);
 
   inline
   const SourceNamesMap& getAbstractions();
@@ -175,7 +168,8 @@ public:
 private:
   bool enabled;
   SourceNamesMap abstractionsMap;
-  ThreadSourceNamesMap tsnm;
+  IdentifiedSourceNamesMap variablesMap;
+  ThreadContextsMap tsnm;
 };
 
 using SourceName = DebugInfoManager::SourceName;

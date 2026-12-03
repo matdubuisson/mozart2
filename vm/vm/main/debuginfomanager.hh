@@ -78,46 +78,23 @@ UnstableNode DebugInfoManager::buildIdentifiedSourceName(VM vm, const Identified
   );
 }
 
-UnstableNode DebugInfoManager::buildThreadSourceNames(VM vm, const ThreadSourceNames& tsns) {
-  return buildVector(vm, tsns.variablesMapsStack);
-}
-
 template<class Value>
 UnstableNode DebugInfoManager::build(VM vm, Value value) {
   if constexpr (std::is_same_v<Value, SourceName>)
     return buildSourceName(vm, value);
   else if constexpr (std::is_same_v<Value, IdentifiedSourceName>)
     return buildIdentifiedSourceName(vm, value);
-  else if constexpr (std::is_same_v<Value, ThreadSourceNames>)
-    return buildThreadSourceNames(vm, value);
   else
     return mozart::build(vm, value);
 }
 
-void DebugInfoManager::insertStack(Id threadId) {
-  tsnm.insert({threadId, ThreadSourceNames()});
-  pushMap(threadId);
+void DebugInfoManager::insertContext(Id threadId) {
+  tsnm.insert({threadId, ThreadContext()});
 }
 
-void DebugInfoManager::removeStack(Id threadId) {
+void DebugInfoManager::removeContext(Id threadId) {
   if (tsnm.contains(threadId))
     tsnm.erase(threadId);
-}
-
-size_t DebugInfoManager::getStackSize(Id threadId) {
-  if (tsnm.contains(threadId))
-    return tsnm.at(threadId).variablesMapsStack.size();
-  else return 0;
-}
-
-void DebugInfoManager::pushMap(Id threadId) {
-  assert(tsnm.contains(threadId));
-  tsnm.at(threadId).variablesMapsStack.push_back(IdentifiedSourceNamesMap());
-}
-
-void DebugInfoManager::popMap(Id threadId) {
-  assert(tsnm.contains(threadId));
-  tsnm.at(threadId).variablesMapsStack.pop_back();
 }
 
 void DebugInfoManager::signalSourceName(VM vm, Id threadId, Type type,
@@ -129,7 +106,7 @@ void DebugInfoManager::signalSourceName(VM vm, Id threadId, Type type,
   atom_t atomName = AtomLike(name).getValue(vm);
   atom_t atomFilename = AtomLike(filename).getValue(vm);
 
-  ThreadSourceNames& tsn = tsnm.at(threadId);
+  ThreadContext& tsn = tsnm.at(threadId);
   SourceNames& currentNames = tsn.currentNames;
 
   // Sometimes Mozart procedures can be inlined but the debug info is still present
@@ -148,7 +125,7 @@ void DebugInfoManager::signalAbstraction(VM vm, Id threadId, UnstableNode& abstr
 
   assert(tsnm.contains(threadId));
 
-  ThreadSourceNames& tsn = tsnm.at(threadId);
+  ThreadContext& tsn = tsnm.at(threadId);
   size_t abstractionIndex = tsn.currentIndex;
   SourceNames& names = tsn.currentNames;
 
@@ -172,13 +149,9 @@ void DebugInfoManager::attachSourceName(Id threadId, Id objectId, Id objectKindI
 
   assert(tsnm.contains(threadId));
   
-  SourceNamesMapsStack& stack = tsnm.at(threadId).variablesMapsStack;
-  assert(!stack.empty());
-  
-  IdentifiedSourceNamesMap& map = stack.back();
-  if (!map.contains(objectId))
-    map.insert({objectId, IdentifiedSourceNames()});
-  map.at(objectId).push_back(IdentifiedSourceName(name, abstractionIndex,
+  if (!containsVariable(objectId))
+    variablesMap.insert({objectId, IdentifiedSourceNames()});
+  variablesMap.at(objectId).push_back(IdentifiedSourceName(name, abstractionIndex,
     GroupIdentity(objectKindId, objectGenerationId)));
 }
 
@@ -189,8 +162,8 @@ void DebugInfoManager::attachSourceNames(VM vm, Id threadId, StableNode*& abstra
 
   size_t abstractionIndex = RichNode(*abstraction).as<Abstraction>().getIndex(vm);
   
-  if (containsAbstractionSourceNames(threadId, abstractionIndex)) {
-    const SourceNames& names = getAbstractionSourceNames(threadId, abstractionIndex);
+  if (containsAbstraction(abstractionIndex)) {
+    const SourceNames& names = getAbstractionSourceNames(abstractionIndex);
     
     for (size_t i = 1; i < names.size(); i++) {
       // #define XPC(offset) (*xregs)[PC[offset]]
@@ -219,48 +192,30 @@ void DebugInfoManager::attachSourceNames(VM vm, Id threadId, StableNode*& abstra
   }
 }
 
-const DebugInfoManager::IdentifiedSourceNames DebugInfoManager::getSourceNames(Id threadId, Id objectId) {
-  assert(tsnm.contains(threadId));
-  IdentifiedSourceNames names;
-  SourceNamesMapsStack& stack = tsnm.at(threadId).variablesMapsStack;
-
-  for (const IdentifiedSourceNamesMap& map : stack) {
-    if (map.contains(objectId)) {
-      const IdentifiedSourceNames& otherNames = map.at(objectId);
-      names.insert(names.begin(), otherNames.begin(), otherNames.end());
-    }
-  }
-
-  return names;
+bool DebugInfoManager::containsVariable(Id objectId) {
+  if (!enabled) return false;
+  return variablesMap.contains(objectId);
 }
 
-const DebugInfoManager::IdentifiedSourceNamesMap DebugInfoManager::getVariables() {
-  IdentifiedSourceNamesMap map;
-
-  for (auto iter = tsnm.begin(); iter != tsnm.end(); ++iter) {
-    Id threadId = iter->first;
-    const SourceNamesMapsStack& stack = iter->second.variablesMapsStack;
-    
-    for (const IdentifiedSourceNamesMap& variablesMap : stack) {
-      for (auto subiter = variablesMap.begin(); subiter != variablesMap.end(); ++subiter) {
-        Id variableId = subiter->first;
-
-        if (!map.contains(variableId)) {
-          map.insert({variableId, subiter->second});
-        }
-      }
-    }
-  }
-
-  return map;
+const DebugInfoManager::IdentifiedSourceNames& DebugInfoManager::getSourceNames(Id objectId) {
+  assert(variablesMap.contains(objectId));
+  return variablesMap.at(objectId);
 }
 
-bool DebugInfoManager::containsAbstractionSourceNames(Id threadId, Id objectId) {
+const DebugInfoManager::IdentifiedSourceNamesMap& DebugInfoManager::getVariables() {
+  return variablesMap;
+}
+
+void DebugInfoManager::clearVariables() {
+  variablesMap.clear();
+}
+
+bool DebugInfoManager::containsAbstraction(Id objectId) {
   if (!enabled) return false;
   return abstractionsMap.contains(objectId);
 }
 
-const DebugInfoManager::SourceNames& DebugInfoManager::getAbstractionSourceNames(Id threadId, Id objectId) {
+const DebugInfoManager::SourceNames& DebugInfoManager::getAbstractionSourceNames(Id objectId) {
   assert(abstractionsMap.contains(objectId));
   return abstractionsMap.at(objectId);
 }
@@ -273,24 +228,17 @@ DebugInfoManager::Vector<Id> DebugInfoManager::resoleName(const atom_t& name) {
   Vector<Id> vector;
   std::string stringName = std::string(name.contents());
   
-  for (auto iter = tsnm.begin(); iter != tsnm.end(); ++iter) {
-    Id threadId = iter->first;
-    const SourceNamesMapsStack& stack = iter->second.variablesMapsStack;
-    
-    for (const IdentifiedSourceNamesMap& variablesMap : stack) {
-      for (auto subiter = variablesMap.begin(); subiter != variablesMap.end(); ++subiter) {
-        Id variableId = subiter->first;
-        const IdentifiedSourceNames& sourceNames = subiter->second;
+  for (auto iter = variablesMap.begin(); iter != variablesMap.end(); ++iter) {
+      Id variableId = iter->first;
+      const IdentifiedSourceNames& sourceNames = iter->second;
 
-        for (const IdentifiedSourceName& sourceName : sourceNames) {
-          if (stringName == sourceName.name) {
-            vector.push_back(variableId);
-            break;
-          }
+      for (const IdentifiedSourceName& sourceName : sourceNames) {
+        if (stringName == sourceName.name) {
+          vector.push_back(variableId);
+          break;
         }
       }
     }
-  }
 
   return vector;
 }
@@ -301,22 +249,15 @@ DebugInfoManager::Vector<Id> DebugInfoManager::resoleName(const atom_t& name, co
   std::string stringName = std::string(name.contents());
   std::string stringFilename = std::string(filename.contents());
   
-  for (auto iter = tsnm.begin(); iter != tsnm.end(); ++iter) {
-    Id threadId = iter->first;
-    const SourceNamesMapsStack& stack = iter->second.variablesMapsStack;
-    
-    for (const IdentifiedSourceNamesMap& variablesMap : stack) {
-      for (auto subiter = variablesMap.begin(); subiter != variablesMap.end(); ++subiter) {
-        Id variableId = subiter->first;
-        const IdentifiedSourceNames& sourceNames = subiter->second;
+  for (auto iter = variablesMap.begin(); iter != variablesMap.end(); ++iter) {
+    Id variableId = iter->first;
+    const IdentifiedSourceNames& sourceNames = iter->second;
 
-        for (const IdentifiedSourceName& sourceName : sourceNames) {
-          if (stringName == sourceName.name && stringFilename == sourceName.filename
-            && line == sourceName.line && column == sourceName.column) {
-            vector.push_back(variableId);
-            break;
-          }
-        }
+    for (const IdentifiedSourceName& sourceName : sourceNames) {
+      if (stringName == sourceName.name && stringFilename == sourceName.filename
+        && line == sourceName.line && column == sourceName.column) {
+        vector.push_back(variableId);
+        break;
       }
     }
   }

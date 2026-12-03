@@ -87,6 +87,7 @@ void VirtualMachine::scheduleSystemThreads() {
     scheduleThread(true);
 
   clearEvents();
+  debugInfoManager.clearVariables();
 }
 
 VirtualMachine::run_return_type VirtualMachine::run() {
