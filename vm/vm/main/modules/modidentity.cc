@@ -46,6 +46,24 @@ void ModIdentity::SetId::call(VM vm, In object, In idNode) {
     identifiable.setId(vm, id);
 }
 
+void ModIdentity::GetKindId::call(VM vm, In object, Out result) {
+  AdvancedIdentifiable identifiable = AdvancedIdentifiable(object);
+  if (identifiable.is(vm)) {
+    result = build(vm, identifiable.getKindId(vm));
+  } else {
+    result = build(vm, -1);
+  }
+}
+
+void ModIdentity::GetGenerationId::call(VM vm, In object, Out result) {
+  AdvancedIdentifiable identifiable = AdvancedIdentifiable(object);
+  if (identifiable.is(vm)) {
+    result = build(vm, identifiable.getGenerationId(vm));
+  } else {
+    result = build(vm, -1);
+  }
+}
+
 void ModIdentity::GetIdFromName::call(VM vm, In nape, Out result) {
   result = build(vm, "none");
 }

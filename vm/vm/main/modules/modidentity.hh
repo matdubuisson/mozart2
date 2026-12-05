@@ -55,6 +55,20 @@ public:
     static void call(VM vm, In object, In idNode);
   };
 
+  class GetKindId: public Builtin<GetKindId> {
+  public:
+    GetKindId(): Builtin("getKindId") {}
+
+    static void call(VM vm, In object, Out result);
+  };
+
+  class GetGenerationId: public Builtin<GetGenerationId> {
+  public:
+    GetGenerationId(): Builtin("getGenerationId") {}
+
+    static void call(VM vm, In object, Out result);
+  };
+
   class GetIdFromName: public Builtin<GetIdFromName> {
   public:
     GetIdFromName(): Builtin("getIdFromName") {}
