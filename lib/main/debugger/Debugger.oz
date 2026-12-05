@@ -248,7 +248,7 @@ define
             {DisplayCSV
               [
                 "Id        " "KindId    " "GenerationId"
-                "Hash    " "Owners                " flexible("List")
+                "Owners                " flexible("List")
               ]
               Lists
               proc {$ Entry ?Record} Record = Entry end
@@ -258,7 +258,6 @@ define
                   id: Id
                   kindId: KindId
                   generationId: GenerationId
-                  hash: Hash
                   owners: Owners
                   list: List
                 ) then
@@ -266,7 +265,6 @@ define
                     {Int.toString Id $}
                     {Int.toString KindId $}
                     {Int.toString GenerationId $}
-                    {Int.toString Hash $}
                     {ListToString Owners $}
                     {Atom.toString {Boot_System.getRepr List ~1 ~1 $} $}
                   ]
