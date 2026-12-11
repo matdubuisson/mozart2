@@ -53,7 +53,6 @@ require
    Boot_System             at 'x-oz://boot/System'
    Boot_Property           at 'x-oz://boot/Property'
    Boot_WeakRef            at 'x-oz://boot/WeakReference'
-   Boot_Introspection      at 'x-oz://boot/Introspection'
 prepare
 
    %%
