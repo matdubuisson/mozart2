@@ -3,6 +3,7 @@
 *.swo
 *.o
 *.a
+*.ozf
 
 # For ease of use as cmake build directory
 /build
