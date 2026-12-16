@@ -230,52 +230,53 @@ define
     local
       \insert ./commands/debugInfo/DebugInfoWatcher
     in
-      {LookForNames TrackedNames}
-    end
-
-    case ExecutionMode of normal then {CommandReturn}
-    [] onlySystem then {SystemReturn}
-    [] limitedSchedules then {DefaultReturn}
-    [] limitedOperations then {DefaultReturn}
-    [] untilTrackingTriggered then
-      if IsTrackingTriggered then
-        {PrintWarning "Tracking triggered"}
-
-        if PreemptionDone andthen TrackedIds \= nil then
-          Lists = {Boot_Introspection.getLists TrackedIds $}
-        in
-          if Lists \= nil then
-            {DisplayCSV
-              [
-                "Id        " "KindId    " "GenerationId"
-                "Owners                " flexible("List")
-              ]
-              Lists
-              proc {$ Entry ?Record} Record = Entry end
-              proc {$ Entry ?Result} Result = true end
-              proc {$ Lst ?Result}
-                case Lst of list(
-                  id: Id
-                  kindId: KindId
-                  generationId: GenerationId
-                  owners: Owners
-                  list: List
-                ) then
-                  Result = [
-                    {Int.toString Id $}
-                    {Int.toString KindId $}
-                    {Int.toString GenerationId $}
-                    {ListToString Owners $}
-                    {Atom.toString {Boot_System.getRepr List ~1 ~1 $} $}
-                  ]
-                end
-              end}
-          else {PrintWarning "No lists matching watch list found"} end
-        end
-
-        {CommandReturn}
+      if {LookForNames TrackedNames} then {CommandReturn}
       else
-        {DefaultReturn}
+        case ExecutionMode of normal then {CommandReturn}
+        [] onlySystem then {SystemReturn}
+        [] limitedSchedules then {DefaultReturn}
+        [] limitedOperations then {DefaultReturn}
+        [] untilTrackingTriggered then
+          if IsTrackingTriggered then
+            {PrintWarning "Tracking triggered"}
+
+            if PreemptionDone andthen TrackedIds \= nil then
+              Lists = {Boot_Introspection.getLists TrackedIds $}
+            in
+              if Lists \= nil then
+                {DisplayCSV
+                  [
+                    "Id        " "KindId    " "GenerationId"
+                    "Owners                " flexible("List")
+                  ]
+                  Lists
+                  proc {$ Entry ?Record} Record = Entry end
+                  proc {$ Entry ?Result} Result = true end
+                  proc {$ Lst ?Result}
+                    case Lst of list(
+                      id: Id
+                      kindId: KindId
+                      generationId: GenerationId
+                      owners: Owners
+                      list: List
+                    ) then
+                      Result = [
+                        {Int.toString Id $}
+                        {Int.toString KindId $}
+                        {Int.toString GenerationId $}
+                        {ListToString Owners $}
+                        {Atom.toString {Boot_System.getRepr List ~1 ~1 $} $}
+                      ]
+                    end
+                  end}
+              else {PrintWarning "No lists matching watch list found"} end
+            end
+
+            {CommandReturn}
+          else
+            {DefaultReturn}
+          end
+        end
       end
     end
   end
@@ -293,6 +294,10 @@ define
 in
   skip
 end
+
+
+
+
 
 
 

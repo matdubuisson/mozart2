@@ -1,4 +1,4 @@
-proc {LookForNames TrackedNames}
+proc {LookForNames TrackedNames ?Found}
   VariablesMap = {Boot_DebugInfoManager.getVariables $}
 
   proc {CheckMatch Name OtherNames ?Result}
@@ -10,18 +10,23 @@ proc {LookForNames TrackedNames}
     end
   end
 
-  proc {FindName Name}
-    proc {FindMatchingNames ObjectId OtherNames}
+  proc {FindName Flag Name ?NewFlag}
+    proc {FindMatchingNames ObjectId Flag OtherNames ?NewFlag}
       Found = {CheckMatch Name OtherNames $}
     in
       if Found then
         {PrintInfo "Found name '"#Name.name#"' with index "#Name.index#
           " associated to id "#ObjectId}
       end
+
+      NewFlag = Flag orelse Found
     end
+
+    Found
   in
-    {Record.forAllInd VariablesMap FindMatchingNames}
+    Found = {Record.foldLInd VariablesMap FindMatchingNames false $}
+    NewFlag = Flag orelse Found
   end
 in
-  {List.forAll TrackedNames FindName}
+  Found = {List.foldL TrackedNames FindName false $}
 end

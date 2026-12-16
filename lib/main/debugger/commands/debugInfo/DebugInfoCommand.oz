@@ -1,7 +1,7 @@
 local
   proc {DisplayOptions}
     {DisplayFrame "DebugInfo command options" [
-      "abstractions <condition>" "displaying procedure descritpions including procedure name and all parameters' names"
+      "abstractions <condition>" "displaying procedure descriptions including procedure name and all parameters' names"
       "variables <condition>" "showing mapping of ids to list of source names"
       "track <index> <name>" "add a new single time breakpoint on a certain argument name of the specified procedure index"
       "tracks <condition>" "display all registered tracks on names"
