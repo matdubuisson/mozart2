@@ -42,7 +42,9 @@ local
       {Boot_EventManager.track variable bound none Ids}
       {Boot_Scheduler.runUntilTrackingTriggered}
 
-      {CustomReturn Ids TrackedNames}
+      {CustomReturn
+        {List.append Ids TrackedIds $}
+        TrackedNames}
     else
       {DefaultReturn}
     end
