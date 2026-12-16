@@ -54,6 +54,16 @@ public:
   protected:
     Tracking(Id authorId, IdsVector victimIds) :
       authorId(authorId), victimIds(victimIds) {}
+
+  protected:
+    bool isSimilar(const Tracking& other) {
+      return authorId == other.authorId;
+    }
+
+  public:
+    inline
+    void merge(const Tracking& other);
+
   public:
     Id authorId;
     IdsVector victimIds;
@@ -209,6 +219,10 @@ public:
       Tracking(authorId, victimIds),
       announce(announce) {}
 
+    bool isSimilar(RunnableTracking& track) {
+      return authorId == track.authorId && announce == track.announce;
+    }
+
     RunnableAnnounce announce;
   };
 
@@ -246,6 +260,13 @@ private:
 
 public:
   void track(RunnableTracking tracking) {
+    for (RunnableTracking& track : runnableTrackingVector) {
+      if (track.isSimilar(tracking)) {
+        track.merge(tracking);
+        return;
+      }
+    }
+
     runnableTrackingVector.push_back(tracking);
   }
 
@@ -407,6 +428,10 @@ public:
       Tracking(authorId, victimIds),
       announce(announce) {}
 
+    bool isSimilar(VariableTracking& track) {
+      return authorId == track.authorId && announce == track.announce;
+    }
+
     VariableAnnounce announce;
   };
 
@@ -485,6 +510,13 @@ private:
 
 public:
   void track(VariableTracking tracking) {
+    for (VariableTracking& track : variableTrackingVector) {
+      if (track.isSimilar(tracking)) {
+        track.merge(tracking);
+        return;
+      }
+    }
+
     variableTrackingVector.push_back(tracking);
   }
 

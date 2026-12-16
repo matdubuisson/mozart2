@@ -43,6 +43,14 @@ UnstableNode VirtualMachineEventManager::buildIdsVector(VM vm, const IdsVector& 
   return builder.get(vm);
 }
 
+void VirtualMachineEventManager::Tracking::merge(const Tracking& other) {
+  assert(authorId == other.authorId);
+  for (Id id : other.victimIds) {
+    if (!contains(victimIds, id))
+      victimIds.push_back(id);
+  }
+}
+
 Runnable* VirtualMachineEventManager::getCurrentThread() {
   return vm->getCurrentThread();
 }
