@@ -192,6 +192,44 @@ local
       {DefaultReturn}
     end
   end
+  
+  proc {HandleUntrack Arguments}
+    proc {Remove TrackedNames RemovedIndex RemovedName ?NewTrackedNames}
+      case TrackedNames of nil then NewTrackedNames = nil
+      [] TrackedName|NextTrackedNames then
+        case TrackedName of track(
+          index: Index
+          name: Name
+        ) then
+          if Index == RemovedIndex andthen Name == RemovedName then
+            NewTrackedNames = NextTrackedNames
+          else
+            NewTrackedNames = TrackedName|{Remove
+              NextTrackedNames RemovedIndex RemovedName $}
+          end
+        end
+      end
+    end
+  in
+    case Arguments of "all"|_ then
+      {CustomReturn TrackedIds nil}
+    [] I|N|_ then
+      Index = {ExtractInput int I none $}
+    in
+      if Index == none then
+        {PrintError "The provided index '"#I#"' is not an integer"}
+        {DefaultReturn}
+      else
+        Name = {String.toAtom N $}
+        NewTrackedNames = {Remove TrackedNames Index Name $}
+      in
+        {CustomReturn TrackedIds NewTrackedNames}
+      end
+    else
+      {DisplayTrackOptions}
+      {DefaultReturn}
+    end
+  end
 
   proc {DisplayTracks Conditions}
     {DisplayCSV
@@ -244,6 +282,8 @@ in
       {DefaultReturn}
     [] "track" then
       {HandleTrack NextArguments}
+    [] "untrack" then
+      {HandleUntrack NextArguments}
     [] "tracks" then
       Conditions = {ExtractConditions NextArguments $}
     in
