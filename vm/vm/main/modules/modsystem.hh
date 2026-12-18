@@ -93,6 +93,24 @@ public:
     }
   };
 
+  class IsDetermined: public Builtin<IsDetermined> {
+  public:
+    IsDetermined(): Builtin("isDetermined") {}
+
+    static void call(VM vm, In value, Out result) {
+      result = build(vm, value.type()->getStructuralBehavior() != sbVariable);
+    }
+  };
+
+  class GetType: public Builtin<GetType> {
+  public:
+    GetType(): Builtin("getType") {}
+
+    static void call(VM vm, In value, Out result) {
+      result = build(vm, value.type()->getName().c_str());
+    }
+  };
+
   class PrintName: public Builtin<PrintName> {
   public:
     PrintName(): Builtin("printName") {}
