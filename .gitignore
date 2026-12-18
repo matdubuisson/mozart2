@@ -4,6 +4,7 @@
 *.o
 *.a
 *.ozf
+*.ozm
 
 # For ease of use as cmake build directory
 /build
