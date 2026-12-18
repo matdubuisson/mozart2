@@ -2,12 +2,15 @@ functor
 import
   OS
   System
-  Browser
+%  Browser
+
+  Identity at 'x-oz://boot/Identity'
 define
-  proc {RandomDelay}
+  proc {RandomDelay} % Make the simulation visible by eye
     R = 500 + {OS.rand $} mod 500
   in
-    {Time.delay R}
+    %{Time.delay R}
+    skip
   end
 
   fun lazy {Producer I}
@@ -23,14 +26,19 @@ define
   end
 
   fun {BoundedBuffer Size Inputs}
+    % Marks N first elements as needed then returns
+    % the variable pointing on the N nth element
     fun {GetEnd N Inputs}
       if N == 0 then Inputs
       else {GetEnd (N - 1) Inputs.2} end
     end
 
+    % EndInputs is Inputs N steps later
     fun lazy {Loop Inputs EndInputs}
       {RandomDelay}
       case Inputs of Input|NextInputs then
+        % When I nth element is sent to consumer,
+        % it requests I+N nth element to producer
         Input|{Loop NextInputs thread EndInputs.2 end}
       end
     end
@@ -41,19 +49,25 @@ define
     end
   end
 
-  RawProducts = {Producer 0}
-  Buffer = {BoundedBuffer 4 RawProducts}
-  Products = {Consumer Buffer}
-
-  proc {Main Products}
+  proc {Main Products} % Forces elements to be computed by marking them as needed
     case Products of packet(I)|NextProducts then
       {System.show use(I + 1)}
       {Main NextProducts}
     end
   end
 in
-  {Browser.browse RawProducts}
-  {Browser.browse Buffer}
-  {Browser.browse Products}
-  {Main Products}
+  local RawProducts Buffer Products in
+    {Identity.setId RawProducts 99999991}
+    {Identity.setId Buffer 99999992}
+    {Identity.setId Products 99999993}
+
+    RawProducts = {Producer 0}
+    Buffer = {BoundedBuffer 4 RawProducts}
+    Products = {Consumer Buffer}
+
+ %   {Browser.browse RawProducts}
+ %   {Browser.browse Buffer}
+ %   {Browser.browse Products}
+    {Main Products}
+  end
 end

@@ -4,6 +4,8 @@ import
     System
     Browser
 define
+    % Merge two bits stream into a new one using an operation
+    % applied on the bits of both streams
     fun {MakeBinaryLogicGate Operation}
         fun {$ Bits0 Bits1}
             fun {Aux Bits0 Bits1}
@@ -16,6 +18,7 @@ define
         end
     end
 
+    % Generates the gate builders according to the specified operations
     AndGate = {MakeBinaryLogicGate fun {$ B0 B1} B0*B1 end}
     OrGate = {MakeBinaryLogicGate fun {$ B0 B1} B0+B1-B0*B1 end}
     XorGate = {MakeBinaryLogicGate fun {$ B0 B1} (B0+B1) mod 2 end}
@@ -30,9 +33,9 @@ define
         thread {Aux} end
     end
 
-    proc {FullAdderGate A B Cin S Cout}
+    % Compose the full-adder for easily spawning 7 gate agents
+    proc {FullAdderGate A B Cin ?S ?Cout}
         S = {XorGate A {XorGate B Cin}}
-
         local
             X = {AndGate B Cin}
             Y = {AndGate B A}

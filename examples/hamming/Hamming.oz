@@ -12,24 +12,27 @@ define
         {Aux 0}
     end
 
-    fun lazy {Times L N}
-        case L of H|T then
-            H*N|{Times T N}
+    % Lazily multiply all elements of a stream
+    fun lazy {Times Stream N}
+        case Stream of Elem|NextStream then
+            (Elem*N)|{Times NextStream N}
         end
     end
 
-    fun lazy {Merge L0 L1}
-        case L0#L1 of (H0|T0)#(H1|T1) then
-            if H0 < H1 then
-                H0|{Merge T0 L1}
-            elseif H0 > H1 then
-                H1|{Merge L0 T1}
+    % Lazily merge two sorted streams into a new sorted one
+    fun lazy {Merge LStream RStream}
+        case LStream#RStream of (LElem|NextLStream)#(RElem|NextRStream) then
+            if LElem < RElem then
+                LElem|{Merge NextLStream RStream}
+            elseif LElem > RElem then
+                RElem|{Merge LStream NextRStream}
             else
-                H0|{Merge T0 T1}
+                LElem|{Merge NextLStream NextRStream}
             end
         end
     end
 
+    % Forces the elements to be needed
     proc {Touch S N}
         {Time.delay 1000}
         if N == 0 then skip
