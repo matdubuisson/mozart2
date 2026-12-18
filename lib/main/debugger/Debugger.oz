@@ -269,7 +269,7 @@ define
                         {Int.toString KindId $}
                         {Int.toString GenerationId $}
                         {ListToString Owners $}
-                        {Atom.toString {Boot_System.getRepr List ~1 ~1 $} $}
+                        {StreamToString List $}
                       ]
                     end
                   end}
@@ -298,6 +298,7 @@ define
 in
   skip
 end
+
 
 
 

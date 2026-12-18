@@ -197,6 +197,31 @@ in
   {Aux Lst ""}
 end
 
+proc {StreamToString Stream ?String}
+  proc {Aux Stream Acc}
+    if {Boot_System.isDetermined Stream $} then
+      case Stream of Head|Tail then
+        HeadRepr
+      in
+        if {Boot_System.isDetermined Head $} then
+          HeadRepr = {Atom.toString {Boot_System.getRepr Head ~1 ~1 $} $}
+        else HeadRepr = "_" end
+
+        local
+          Left = {List.append Acc HeadRepr $}
+          NewAcc = {List.append Left "|" $}
+        in
+          {Aux Tail NewAcc}
+        end
+      [] nil then String = {List.append Acc "nil"} end
+    else
+      String = {List.append Acc "_" $}
+    end
+  end
+in
+  {Aux Stream ""}
+end
+
 proc {ToString Something ?String}
   if {Bool.is Something $} then String = {Bool.toString Something $}
   elseif {Int.is Something $} then String = {Int.toString Something $}
