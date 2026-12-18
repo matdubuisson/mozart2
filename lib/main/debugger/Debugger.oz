@@ -227,10 +227,14 @@ define
     %   {PrintWarning "GC DONE"}
     % end
 
+    % {Boot_System.printRepr ExecutionMode false true}
+
     local
       \insert ./commands/debugInfo/DebugInfoWatcher
     in
-      if {LookForNames TrackedNames} then {CommandReturn}
+      if {LookForNames TrackedNames} then
+        {Boot_Scheduler.reset}
+        {CommandReturn}
       else
         case ExecutionMode of normal then {CommandReturn}
         [] onlySystem then {SystemReturn}
@@ -294,6 +298,11 @@ define
 in
   skip
 end
+
+
+
+
+
 
 
 
