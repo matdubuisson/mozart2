@@ -61,6 +61,38 @@ define
 
     \insert Reachability
 
+    proc {Preempt}
+      local
+        NextThread = {Boot_Introspection.getNextScheduledThread false $}
+      in
+        if NextThread == none then {PrintWarning "No remaining threads to execute"}
+        else
+          case {Boot_Introspection.getThreadState NextThread $} of state(
+            id: Id
+            kindId: KindId
+            generationId: GenerationId
+
+            abstraction: Abstraction
+            priority: Priority
+
+            runnable: _
+            terminated: _
+            dead: _
+            preempted: _
+            preemptible: Preemptible
+          ) then
+            {Print "[T:"#Id#" K:"#KindId#" G:"#GenerationId#"] "#Abstraction#" ("#Priority#")"}
+            if {Not Preemptible $} then
+              {Print "(non-preemptible)"}
+            end
+            {PrintLn ""}
+          end
+        end
+      end
+
+      {Boot_Thread.preempt This}
+    end
+
     proc {ProcessCommand ExecutionMode TrackedIds ?PreemptionDone ?NewTrackedIds ?NewTrackedNames}
       proc {DefaultReturn}
         PreemptionDone = false
@@ -69,7 +101,7 @@ define
       end
 
       proc {PreemptionReturn}
-        {Boot_Thread.preempt This}
+        {Preempt}
         PreemptionDone = true
         NewTrackedIds = TrackedIds
         NewTrackedNames = TrackedNames
@@ -192,7 +224,7 @@ define
     end
 
     proc {DefaultReturn}
-      {Boot_Thread.preempt This}
+      {Preempt}
       {Loop true TrackedIds TrackedNames DebuggerGUIAgent}
     end
 
@@ -203,7 +235,7 @@ define
       PreemptionDone
     in
       {ProcessCommand ExecutionMode TrackedIds PreemptionDone NewTrackedIds NewTrackedNames}
-      {Boot_Thread.preempt This}
+      {Preempt}
       {Loop PreemptionDone NewTrackedIds NewTrackedNames DebuggerGUIAgent}
     end
   in
@@ -215,9 +247,9 @@ define
       {Boot_Thread.setPriority This system}
     end
 
-    if DebuggerGUIAgent \= none then
-      {Boot_Scheduler.setOnlySystemExecutionMode}
-    end
+    % if DebuggerGUIAgent \= none then
+    %   {Boot_Scheduler.setOnlySystemExecutionMode}
+    % end
 
     % if {Boot_Scheduler.isGCReady $} then
     %   {PrintWarning "GC READY"}
