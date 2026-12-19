@@ -234,3 +234,13 @@ proc {ToString Something ?String}
     {PrintError "Not type found for "#Something}
   end
 end
+
+proc {AppendAll Elements ?Result}
+  case Elements of nil then Result = nil
+  [] Element|NextElements then
+    Result = {List.append
+      Element
+      {AppendAll NextElements $}
+      $}
+  end
+end

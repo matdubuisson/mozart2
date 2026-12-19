@@ -10,25 +10,37 @@ local
   in
     if Conditions \= none then
       Journal = {Boot_EventManager.getEventsJournal $}
+      Elements = [
+        Journal.runnable.created
+        Journal.runnable.collected
+        Journal.runnable.updated
+        Journal.runnable.scheduled
+        Journal.runnable.unscheduled
+        Journal.runnable.rescheduled
+        Journal.runnable.calling
+        
+        Journal.variable.created
+        Journal.variable.collected
+        Journal.variable.needed
+        Journal.variable.waited
+        Journal.variable.bound
+
+        Journal.readOnlyVariable.created
+        Journal.readOnlyVariable.collected
+        Journal.readOnlyVariable.needed
+        Journal.readOnlyVariable.waited
+        Journal.readOnlyVariable.bound
+      ]
+      JournalAsList = {AppendAll Elements $}
     in
-      {DisplayJournalCSV
+      {DisplayCSV
         [
-          "Type            " "Category        "
+          "Type            " "Announce        "
           "Author Id" "Victim Id"
         ]
-        Journal
-        proc {$ Type Category Event ?Result}
-          case Event of event(
-            authorId: AuthorId
-            victimId: VictimId
-          ) then
-            Result = event(
-              type: Type
-              category: Category
-              authorId: AuthorId
-              victimId: VictimId
-            )
-          end
+        JournalAsList
+        proc {$ Event ?Result}
+          Result = Event
         end
         proc {$ Event ?Result}
           Result = {CheckConditions Conditions Event $}
@@ -36,13 +48,13 @@ local
         proc {$ Event ?Result}
           case Event of event(
             type: Type
-            category: Category
+            announce: Announce
             authorId: AuthorId
             victimId: VictimId
           ) then
             Result = [
               {Atom.toString Type $}
-              {Atom.toString Category $}
+              {Atom.toString Announce $}
               case AuthorId of none then "none"
               else {Int.toString AuthorId $} end
               {Int.toString VictimId $}
