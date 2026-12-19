@@ -100,6 +100,9 @@ public:
     Calling
   };
 
+  static inline
+  UnstableNode buildRunnableAnnounce(VM vm, RunnableAnnounce announce);
+
   struct RunnableEvent {
     explicit RunnableEvent(Runnable* author, Runnable* runnable) :
       author(author), runnable(runnable) {}
@@ -154,6 +157,8 @@ public:
 
 public:
   void announceRunnable(Runnable* runnable, RunnableAnnounce announce) {
+    if (getCurrentThread() != nullptr && getCurrentThread()->getPriority() == tpSystem) return;
+
     RunnableEvent info = RunnableEvent(getCurrentThread(), runnable);
 
     detectTriggeredRunnableTracking(info, announce);
@@ -166,7 +171,7 @@ public:
         runnableEventsVectors.updated.push_back(RunnableEvent(getCurrentThread(), runnable));
         break;
       case Collected:
-        runnableEventsVectors.collected.push_back(RunnableEvent(runnable->getId()));
+        runnableEventsVectors.collected.push_back(RunnableEvent(getCurrentThread(), runnable));
         break;
       case Scheduled:
         runnableEventsVectors.scheduled.push_back(RunnableEvent(getCurrentThread(), runnable));
@@ -291,6 +296,9 @@ public:
     Bound
   };
 
+  static inline
+  UnstableNode buildVariableAnnounce(VM vm, VariableAnnounce announce);
+
   template<class V>
   struct VariableEvent {
     explicit VariableEvent(Runnable* author, V* v) :
@@ -359,6 +367,8 @@ public:
   template<class V>
   inline
   void announceVariable(V* variable, VariableAnnounce announce) {
+    if (getCurrentThread() != nullptr && getCurrentThread()->getPriority() == tpSystem) return;
+
     VariableEventsVectors<V>& vectors = getVariableEventsVectors<V>();
 
     detectTriggeredVariableTracking(VariableEvent<V>(getCurrentThread(), variable), announce);
@@ -368,7 +378,7 @@ public:
         vectors.created.push_back(VariableEvent<V>(getCurrentThread(), variable));
         break;
       case VCollected:
-        vectors.collected.push_back(VariableEvent<V>(variable->getId()));
+        vectors.collected.push_back(VariableEvent<V>(getCurrentThread(), variable));
         break;
       case Needed:
         vectors.needed.push_back(VariableEvent<V>(getCurrentThread(), variable));

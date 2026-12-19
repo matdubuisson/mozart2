@@ -61,20 +61,35 @@ bool VirtualMachineEventManager::contains(const IdsVector& idsVector, Id id) {
 
 /** ================ Runnable events ================ */
 
+UnstableNode VirtualMachineEventManager::buildRunnableAnnounce(VM vm,
+  RunnableAnnounce announce) {
+  switch (announce) {
+    case Created: return build(vm, "created");
+    case Updated: return build(vm, "updated");
+    case Collected: return build(vm, "collected");
+    case Scheduled: return build(vm, "scheduled");
+    case Unscheduled: return build(vm, "unscheduled");
+    case Rescheduled: return build(vm, "rescheduled");
+    case Calling: return build(vm, "calling");
+  }
+}
+
 UnstableNode VirtualMachineEventManager::buildRunnableEvent(VM vm,
   const RunnableEvent& event, RunnableAnnounce announce) {
-
-  bool isCollected = announce == Collected;
 
   return buildRecord(vm,
     buildArity(vm,
       "event",
+      "announce",
       "authorId",
+      "type",
       "victimId"
     ),
-    event.author == nullptr || isCollected ?
+    buildRunnableAnnounce(vm, announce),
+    event.author == nullptr ?
       build(vm, "none") : build(vm, event.author->getId()),
-    isCollected ? build(vm, event.id) : build(vm, event.runnable->getId())
+    build(vm, "runnable"),
+    build(vm, event.runnable->getId())
   );
 }
 
@@ -202,21 +217,34 @@ bool VirtualMachineEventManager::matchTracking(
 
 /** ================ Variable events ================ */
 
+UnstableNode VirtualMachineEventManager::buildVariableAnnounce(VM vm,
+  VariableAnnounce announce) {
+  switch (announce) {
+    case VCreated: return build(vm, "created");
+    case VCollected: return build(vm, "collected");
+    case Needed: return build(vm, "needed");
+    case Waited: return build(vm, "waited");
+    case Bound: return build(vm, "bound");
+  }
+}
+
 template<class V>
 UnstableNode VirtualMachineEventManager::buildVariableEvent(VM vm,
   const VariableEvent<V>& event, VariableAnnounce announce) {
 
-  bool isCollected = announce == VCollected;
-
   return buildRecord(vm,
     buildArity(vm,
       "event",
+      "announce",
       "authorId",
+      "type",
       "victimId"
     ),
-    event.author == nullptr || isCollected ? build(vm, "none") :
+    buildVariableAnnounce(vm, announce),
+    event.author == nullptr ? build(vm, "none") :
       build(vm, event.author->getId()),
-    isCollected ? build(vm, event.id) : build(vm, event.variable->getId())
+    build(vm, "variable"),
+    build(vm, event.variable->getId())
   );
 }
 
