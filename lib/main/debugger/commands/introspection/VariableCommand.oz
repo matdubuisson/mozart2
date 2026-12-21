@@ -29,14 +29,65 @@ local
         "Is bound" {Bool.toString IsBound $}
         "Is needed" {Bool.toString IsNeeded $}
 
-        "Candidates Count" {List.length Candidates $}
+        "Candidates count" {List.length Candidates $}
         "Candidates" {ListToString Candidates $}
-        "Pending count" {List.length Candidates $}
+        "Pendings count" {List.length Candidates $}
         "Pendings" {ListToString Pendings $}
 
         "Value" {Atom.toString Value $}
       ]}
     end
+  end
+
+  proc {DisplayThreads Id Variable ThreadIds Arguments}
+    Conditions = {ExtractConditions Arguments $}
+  in
+    {DisplayCSV
+      [
+        "Id      " "KindId  " "GenerationId" % Ids
+        "Priority" % Importance
+        "Runnable" "Terminated" "Dead " "Preempted" "Preemptible" % State
+        flexible("Abstraction")
+      ]
+      ThreadIds
+      proc {$ ThreadId ?State}
+        Thread = {Boot_Introspection.getThread ThreadId $}
+      in
+        State = {Boot_Introspection.getThreadState Thread $}
+      end
+      proc {$ State ?Result} Result = {CheckConditions Conditions State $} end
+      proc {$ State ?Result}
+        case State of state(
+          id: Id
+          kindId: KindId
+          generationId: GenerationId
+
+          abstraction: Abstraction
+          priority: Priority
+
+          runnable: Runnable
+          terminated: Terminated
+          dead: Dead
+          preempted: Preempted
+          preemptible: Preemptible
+        ) then
+          Result = [
+            {Int.toString Id $}
+            {Int.toString KindId $}
+            {Int.toString GenerationId $}
+
+            {Atom.toString Priority $}
+
+            {Bool.toString Runnable $}
+            {Bool.toString Terminated $}
+            {Bool.toString Dead $}
+            {Bool.toString Preempted $}
+            {Bool.toString Preemptible $}
+
+            {Atom.toString Abstraction $}
+          ]
+        end
+      end}
   end
 
   proc {HandleOption Id Variable Arguments}
@@ -47,10 +98,10 @@ local
         {DisplayOptions}
       [] "state" then
         {DisplayState Id Variable}
-      % [] "candidates" then
-      %   {DisplayStatistics Id Variable}
-      % [] "pendings" then
-      %   {DisplayNodes Id Variable}
+      [] "candidates" then
+        {DisplayThreads Id Variable Variable.candidates NextArguments}
+      [] "pendings" then
+        {DisplayThreads Id Variable Variable.pendings NextArguments}
       else
         {PrintInvalidOptionError Argument}
       end

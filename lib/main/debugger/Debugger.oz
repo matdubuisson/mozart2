@@ -61,33 +61,35 @@ define
 
     \insert Reachability
 
+    proc {PrintCompactedThread Thread}
+      case {Boot_Introspection.getThreadState Thread $} of state(
+        id: Id
+        kindId: KindId
+        generationId: GenerationId
+
+        abstraction: Abstraction
+        priority: Priority
+
+        runnable: _
+        terminated: _
+        dead: _
+        preempted: _
+        preemptible: Preemptible
+      ) then
+        {Print "[T:"#Id#" K:"#KindId#" G:"#GenerationId#"] "#Abstraction#" ("#Priority#")"}
+        if {Not Preemptible $} then
+          {Print "(non-preemptible)"}
+        end
+        {PrintLn ""}
+      end
+    end
+
     proc {Preempt}
       local
         NextThread = {Boot_Introspection.getNextScheduledThread false $}
       in
         if NextThread == none then {PrintWarning "No remaining threads to execute"}
-        else
-          case {Boot_Introspection.getThreadState NextThread $} of state(
-            id: Id
-            kindId: KindId
-            generationId: GenerationId
-
-            abstraction: Abstraction
-            priority: Priority
-
-            runnable: _
-            terminated: _
-            dead: _
-            preempted: _
-            preemptible: Preemptible
-          ) then
-            {Print "[T:"#Id#" K:"#KindId#" G:"#GenerationId#"] "#Abstraction#" ("#Priority#")"}
-            if {Not Preemptible $} then
-              {Print "(non-preemptible)"}
-            end
-            {PrintLn ""}
-          end
-        end
+        else {PrintCompactedThread NextThread} end
       end
 
       {Boot_Thread.preempt This}
@@ -330,6 +332,7 @@ define
 in
   skip
 end
+
 
 
 
