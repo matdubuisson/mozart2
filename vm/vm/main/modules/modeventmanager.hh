@@ -63,7 +63,7 @@ public:
   public:
     Untrack(): Builtin("untrack") {}
 
-    static void call(VM vm, In type, In category, In ruleIndex);
+    static void call(VM vm, In type, In ruleIndex);
   };
 
   class GetTracks: public Builtin<GetTracks> {

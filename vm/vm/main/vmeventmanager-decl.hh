@@ -275,7 +275,7 @@ public:
     runnableTrackingVector.push_back(tracking);
   }
 
-  void untrack(RunnableAnnounce announce, Id index) {
+  void untrackRunnable(Id index) {
     if (index < runnableTrackingVector.size()) {
       runnableTrackingVector.erase(
         runnableTrackingVector.begin() + index
@@ -530,7 +530,7 @@ public:
     variableTrackingVector.push_back(tracking);
   }
 
-  void untrack(VariableAnnounce announce, Id index) {
+  void untrackVariable(Id index) {
     if (index < variableTrackingVector.size()) {
       variableTrackingVector.erase(
         variableTrackingVector.begin() + index

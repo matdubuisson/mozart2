@@ -102,7 +102,7 @@ void ModEventManager::Track::call(VM vm, In type, In category, In authorId, In v
   }
 }
 
-void ModEventManager::Untrack::call(VM vm, In type, In category, In ruleIndex) {
+void ModEventManager::Untrack::call(VM vm, In type, In ruleIndex) {
   VirtualMachineEventManager& eventManager = vm->getEventManager();
 
   using IdsVector = VirtualMachineEventManager::IdsVector;
@@ -115,43 +115,12 @@ void ModEventManager::Untrack::call(VM vm, In type, In category, In ruleIndex) {
 
   Id index = getArgument<Id>(vm, ruleIndex);
 
-  if (matches(vm, type, "runnable")) {
-    if (matches(vm, category, "created")) {
-      eventManager.untrack(RunnableAnnounce::Created, index);
-    } else if (matches(vm, category, "updated")) {
-      eventManager.untrack(RunnableAnnounce::Updated, index);
-    } else if (matches(vm, category, "collected")) {
-      eventManager.untrack(RunnableAnnounce::Collected, index);
-    } else if (matches(vm, category, "scheduled")) {
-      eventManager.untrack(RunnableAnnounce::Scheduled, index);
-    } else if (matches(vm, category, "unscheduled")) {
-      eventManager.untrack(RunnableAnnounce::Unscheduled, index);
-    } else if (matches(vm, category, "rescheduled")) {
-      eventManager.untrack(RunnableAnnounce::Rescheduled, index);
-    } else if (matches(vm, category, "calling")) {
-      eventManager.untrack(RunnableAnnounce::Calling, index);
-    } else {
-      raiseTypeError(vm,
-        "created, updated, collected, scheduled, unscheduled, rescheduled or calling", category);
-    }
-  } else if (matches(vm, type, "variable")) {
-    if (matches(vm, category, "created")) {
-      eventManager.untrack(VariableAnnounce::VCreated, index);
-    } else if (matches(vm, category, "collected")) {
-      eventManager.untrack(VariableAnnounce::VCollected, index);
-    } else if (matches(vm, category, "needed")) {
-      eventManager.untrack(VariableAnnounce::Needed, index);
-    } else if (matches(vm, category, "waited")) {
-      eventManager.untrack(VariableAnnounce::Waited, index);
-    } else if (matches(vm, category, "bound")) {
-      eventManager.untrack(VariableAnnounce::Bound, index);
-    } else {
-      raiseTypeError(vm,
-        "created, collected, needed, waited or bound", category);
-    }
-  } else {
+  if (matches(vm, type, "runnable"))
+    eventManager.untrackRunnable(index);
+  else if (matches(vm, type, "variable"))
+    eventManager.untrackVariable(index);
+  else
     raiseTypeError(vm, "runnable or variable", type);
-  }
 }
 
 }
