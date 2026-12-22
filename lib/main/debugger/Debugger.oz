@@ -179,16 +179,16 @@ define
 
           % Journal and event management
           [] "journal" then
-            \insert ./commands/JournalCommand
+            \insert ./commands/journaling/JournalCommand
             {DefaultReturn}
           [] "track" then
-            \insert ./commands/tracking/TrackCommand
+            \insert ./commands/journaling/TrackCommand
             {DefaultReturn}
           [] "untrack" then
-            \insert ./commands/tracking/UnTrackCommand
+            \insert ./commands/journaling/UnTrackCommand
             {DefaultReturn}
           [] "tracks" then
-            \insert ./commands/tracking/TracksCommand
+            \insert ./commands/journaling/TracksCommand
             {DefaultReturn}
 
           % Debuginfo analysis
