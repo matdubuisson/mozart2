@@ -101,7 +101,7 @@ in
     local
       HowMany = {DisplayElements Labels Elements Get Filter Format 0 $}
     in
-      if HowMany > 0 then
+      if HowMany >= 0 then
         {PrintLn ""}
         {PrintLn HowMany#" elements listed"}
       end
