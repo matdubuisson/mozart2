@@ -29,6 +29,8 @@ local
     {DisplayFrame "Virtual Machine statistics" [
       "Schedules count" SchedulesCount
       "Operations count" OperationsCount
+      "NonSystemSchedules count" (SchedulesCount - SystemSchedulesCount)
+      "NonSystemOperations count" (OperationsCount - SystemOperationsCount)
       "SystemSchedules count" SystemSchedulesCount
       "SystemOperations count" SystemOperationsCount
       "GCSchedules count" GCSchedulesCount
