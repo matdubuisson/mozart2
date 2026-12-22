@@ -1,3 +1,12 @@
+proc {IsInt String ?Result}
+  case String of nil then Result = false
+  [] Head|Tail then
+    if Head < &0 orelse Head > &9 then Result = false
+    elseif Tail == nil then Result = true
+    else {IsInt Tail Result} end 
+  end
+end
+
 proc {ExtractString Argument ?String}
   if {Not {IsDet Argument $} $} then
     String = "_"

@@ -1,5 +1,5 @@
 proc {ExtractIndex Argument ?Index}
-  if {String.isInt Argument $} then
+  if {IsInt Argument $} then
     Index = {String.toInt Argument $}
   else
     {PrintError "Invalid index '"#Argument#"' provided"}
@@ -9,7 +9,7 @@ end
 proc {ExtractIdentity Argument ?Identity}
   if Argument == "this" then
     Identity = {Boot_Thread.getId {Boot_Thread.this $} $}
-  elseif {String.isInt Argument $} then
+  elseif {IsInt Argument $} then
     Identity = {String.toInt Argument $}
   else
     Id = {Boot_Identity.getIdFromName Argument $}
@@ -28,7 +28,7 @@ proc {ExtractIdentities Arguments ?Identities}
   [] Argument|NextArguments then
     NewIdentities
   in
-    if {String.isInt Argument $} then
+    if {IsInt Argument $} then
       Identities = {String.toInt Argument $}|NewIdentities
       {ExtractIdentities NextArguments NewIdentities}
     else
@@ -48,11 +48,9 @@ end
 local
   proc {ExtractExpression Arguments ?NextArguments ?Result}
     case Arguments of Left|Operation|Right|Rest then
-      IsRightInt = {String.isInt Right $}
+      IsRightInt = {IsInt Right $}
     in
-      if {String.isAtom Left $} andthen {Not {String.isInt Left $} $}
-        andthen (IsRightInt orelse {String.isAtom Right $})
-      then
+      if {IsInt Left $} == false then
         NewLeft = {String.toAtom Left $}
         NewRight = if IsRightInt then {String.toInt Right $}
         elsecase Right of "true" then true
