@@ -51,6 +51,15 @@ public:
     }
   };
 
+  class GetEventsJournalAsList: public Builtin<GetEventsJournalAsList> {
+  public:
+    GetEventsJournalAsList(): Builtin("getEventsJournalAsList") {}
+
+    static void call(VM vm, Out result) {
+      result = VirtualMachineEventManager::buildEventsJournalAsList(vm, vm->getEventManager());
+    }
+  };
+
 public:
   class Track: public Builtin<Track> {
   public:

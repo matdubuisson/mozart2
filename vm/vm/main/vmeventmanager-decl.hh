@@ -35,6 +35,8 @@
 
 namespace mozart {
 
+class OzListBuilder;
+
 ////////////////////////////////
 // VirtualMachineEventManager //
 ////////////////////////////////
@@ -545,6 +547,20 @@ private:
 public:
   static inline
   UnstableNode buildEventsJournal(VM vm, const VirtualMachineEventManager& eventManager);
+
+private:
+  static inline
+  void addRunnableEvents(VM vm, OzListBuilder& builder,
+    const RunnableEventsVector& vector, RunnableAnnounce announce);
+
+  template<class V>
+  static inline
+  void addVariableEvents(VM vm, OzListBuilder& builder,
+    const VariableEventsVector<V>& vector, VariableAnnounce announce);
+
+public:
+  static inline
+  UnstableNode buildEventsJournalAsList(VM vm, const VirtualMachineEventManager& eventManager);
 
   static inline
   UnstableNode buildTracks(VM vm, const VirtualMachineEventManager& eventManager);

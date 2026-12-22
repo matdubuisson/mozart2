@@ -377,6 +377,53 @@ UnstableNode VirtualMachineEventManager::buildEventsJournal(VM vm, const Virtual
   );
 }
 
+void VirtualMachineEventManager::addRunnableEvents(VM vm, OzListBuilder& builder,
+  const RunnableEventsVector& vector, RunnableAnnounce announce) {
+  for (const RunnableEvent event : vector) {
+    builder.push_back(vm, buildRunnableEvent(vm, event, announce));
+  }
+}
+
+template<class V>
+void VirtualMachineEventManager::addVariableEvents(VM vm, OzListBuilder& builder,
+  const VariableEventsVector<V>& vector, VariableAnnounce announce) {
+  for (const VariableEvent<V> event : vector) {
+    builder.push_back(vm, buildVariableEvent(vm, event, announce));
+  }
+}
+
+UnstableNode VirtualMachineEventManager::buildEventsJournalAsList(VM vm, const VirtualMachineEventManager& eventManager) {
+  OzListBuilder builder(vm);
+
+  const RunnableEventsVectors& runnableEventsVectors = eventManager.runnableEventsVectors;
+
+  addRunnableEvents(vm, builder, runnableEventsVectors.created, RunnableAnnounce::Created);
+  addRunnableEvents(vm, builder, runnableEventsVectors.updated, RunnableAnnounce::Updated);
+  addRunnableEvents(vm, builder, runnableEventsVectors.collected, RunnableAnnounce::Collected);
+  addRunnableEvents(vm, builder, runnableEventsVectors.scheduled, RunnableAnnounce::Scheduled);
+  addRunnableEvents(vm, builder, runnableEventsVectors.unscheduled, RunnableAnnounce::Unscheduled);
+  addRunnableEvents(vm, builder, runnableEventsVectors.rescheduled, RunnableAnnounce::Rescheduled);
+  addRunnableEvents(vm, builder, runnableEventsVectors.calling, RunnableAnnounce::Calling);
+
+  const VariableEventsVectors<Variable>& variableEventsVectors = eventManager.variableEventsVectors;
+
+  addVariableEvents<Variable>(vm, builder, variableEventsVectors.created, VariableAnnounce::VCreated);
+  addVariableEvents<Variable>(vm, builder, variableEventsVectors.collected, VariableAnnounce::VCollected);
+  addVariableEvents<Variable>(vm, builder, variableEventsVectors.needed, VariableAnnounce::Needed);
+  addVariableEvents<Variable>(vm, builder, variableEventsVectors.bound, VariableAnnounce::Bound);
+  addVariableEvents<Variable>(vm, builder, variableEventsVectors.waited, VariableAnnounce::Waited);
+
+  const VariableEventsVectors<ReadOnlyVariable>& readOnlyVariableEventsVectors = eventManager.readOnlyVariableEventsVectors;
+
+  addVariableEvents<ReadOnlyVariable>(vm, builder, readOnlyVariableEventsVectors.created, VariableAnnounce::VCreated);
+  addVariableEvents<ReadOnlyVariable>(vm, builder, readOnlyVariableEventsVectors.collected, VariableAnnounce::VCollected);
+  addVariableEvents<ReadOnlyVariable>(vm, builder, readOnlyVariableEventsVectors.needed, VariableAnnounce::Needed);
+  addVariableEvents<ReadOnlyVariable>(vm, builder, readOnlyVariableEventsVectors.bound, VariableAnnounce::Bound);
+  addVariableEvents<ReadOnlyVariable>(vm, builder, readOnlyVariableEventsVectors.waited, VariableAnnounce::Waited);
+
+  return builder.get(vm);
+}
+
 UnstableNode VirtualMachineEventManager::buildTracks(VM vm, const VirtualMachineEventManager& eventManager) {
   return buildRecord(vm,
     buildArity(vm,
