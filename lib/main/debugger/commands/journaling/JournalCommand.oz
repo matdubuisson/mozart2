@@ -9,29 +9,7 @@ local
     Conditions = {ExtractConditions Arguments $}
   in
     if Conditions \= none then
-      Journal = {Boot_EventManager.getEventsJournal $}
-      Elements = [
-        Journal.runnable.created
-        Journal.runnable.collected
-        Journal.runnable.updated
-        Journal.runnable.scheduled
-        Journal.runnable.unscheduled
-        Journal.runnable.rescheduled
-        Journal.runnable.calling
-        
-        Journal.variable.created
-        Journal.variable.collected
-        Journal.variable.needed
-        Journal.variable.waited
-        Journal.variable.bound
-
-        Journal.readOnlyVariable.created
-        Journal.readOnlyVariable.collected
-        Journal.readOnlyVariable.needed
-        Journal.readOnlyVariable.waited
-        Journal.readOnlyVariable.bound
-      ]
-      JournalAsList = {AppendAll Elements $}
+      JournalAsList = {Boot_EventManager.getEventsJournalAsList $}
     in
       {DisplayCSV
         [

@@ -102,6 +102,10 @@ define
         NewTrackedNames = TrackedNames
       end
 
+      proc {CommandReturn}
+        {ProcessCommand ExecutionMode TrackedIds PreemptionDone NewTrackedIds NewTrackedNames}
+      end
+
       proc {PreemptionReturn}
         {Preempt}
         PreemptionDone = true
@@ -151,27 +155,27 @@ define
           % Everything concerning the introspection of the VM
           case Command of "this" then
             {PrintInfo "Debugger thread id: "#ThisId}
-            {DefaultReturn}
+            {CommandReturn}
           [] "help" then
             \insert ./commands/HelpCommand
           [] "count" then
             \insert ./commands/introspection/CountCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "vm" then
             \insert ./commands/introspection/VMCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "thread" then
             \insert ./commands/introspection/ThreadCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "threads" then
             \insert ./commands/introspection/ThreadsCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "variable" then
             \insert ./commands/introspection/VariableCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "variables" then
             \insert ./commands/introspection/VariablesCommand
-            {DefaultReturn}
+            {CommandReturn}
 
           % Reachability analysis
           [] "graph" then
@@ -180,16 +184,16 @@ define
           % Journal and event management
           [] "journal" then
             \insert ./commands/journaling/JournalCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "track" then
             \insert ./commands/journaling/TrackCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "untrack" then
             \insert ./commands/journaling/UnTrackCommand
-            {DefaultReturn}
+            {CommandReturn}
           [] "tracks" then
             \insert ./commands/journaling/TracksCommand
-            {DefaultReturn}
+            {CommandReturn}
 
           % Debuginfo analysis
           [] "debuginfo" then
@@ -207,10 +211,10 @@ define
           % Everything concerning the control of the VM
           [] "gc" then
             \insert ./commands/GCCommand
-            {DefaultReturn}
+            {CommandReturn}
           else
             {PrintError "Unknown command '"#Command#"'"#TRYHELP}
-            {DefaultReturn}
+            {CommandReturn}
           end
         end
       end
@@ -332,6 +336,19 @@ define
 in
   skip
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
