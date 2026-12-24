@@ -66,17 +66,31 @@ local
 
   proc {DisplayVariables Conditions}
     VariablesMap = {Boot_DebugInfoManager.getVariables $}
-    Values = {Record.foldLInd VariablesMap
-      proc {$ Id AccumulatedList SourceNames ?Result}
-        NewSourceNames = {List.map SourceNames
-          proc {$ Element ?Result}
-            Result = {Record.adjoin Element sourceName(id: Id) $}
-          end
-          $}
+    VariableIds = {Record.arity VariablesMap $}
+
+    proc {ForEachSourceName VariableId SourceNames End ?NewSourceNames}
+      case SourceNames of nil then NewSourceNames = End
+      [] SourceName|NextSourceNames then
+        NewSourceName = {Record.adjoin SourceName sourceName(id: VariableId) $}
+        NextNewSourceNames
       in
-        Result = {List.append AccumulatedList NewSourceNames $}
+        NewSourceNames = NewSourceName|NextNewSourceNames
+        {ForEachSourceName VariableId NextSourceNames End NextNewSourceNames}
       end
-      nil $}
+    end
+
+    proc {ForEachId VariableIds ?SourceNames}
+      case VariableIds of nil then SourceNames = nil
+      [] VariableId|NextVariableIds then
+        NewSourceNames
+      in
+        {ForEachSourceName VariableId VariablesMap.VariableId
+          NewSourceNames SourceNames}
+        {ForEachId NextVariableIds NewSourceNames}
+      end
+    end
+
+    SourceNames = {ForEachId VariableIds $}
   in
     {DisplayCSV
       [
@@ -88,7 +102,7 @@ local
         flexible("Filename                        ")
         "Line    " "Column  "
       ]
-      Values
+      SourceNames
       proc {$ Value ?Result} Result = Value end
       proc {$ Value ?Result}
         Result = {CheckConditions Conditions Value $}
@@ -251,11 +265,11 @@ local
 in
   case Arguments of nil then
     {DisplayOptions}
-    {DefaultReturn}
+    {CommandReturn}
   [] Argument|NextArguments then
     case Argument of "help" then
       {DisplayOptions}
-      {DefaultReturn}
+      {CommandReturn}
     [] "abstractions" then
       Conditions = {ExtractConditions NextArguments $}
     in
@@ -263,13 +277,15 @@ in
         {DisplayAbstractions Conditions}
       end
 
-      {DefaultReturn}
+      {CommandReturn}
     [] "variables" then
       Conditions = {ExtractConditions NextArguments $}
     in
       if Conditions \= none then
         {DisplayVariables Conditions}
       end
+
+      {CommandReturn}
     [] "resolve" then
       N = {List.length NextArguments $}
     in
@@ -291,10 +307,10 @@ in
         {DisplayTracks Conditions}
       end
 
-      {DefaultReturn}
+      {CommandReturn}
     else
       {PrintUnexpectedOptionError Argument}
-      {DefaultReturn}
+      {CommandReturn}
     end
   end
 end
