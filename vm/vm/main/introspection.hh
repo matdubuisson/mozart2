@@ -497,6 +497,7 @@ UnstableNode Introspection::buildNode(VM vm, RichNode node) {
       "bindingPriority",
       "copyable",
       "feature",
+      "id",
       "name",
       "structuralBehavior",
       "transient",
@@ -506,6 +507,7 @@ UnstableNode Introspection::buildNode(VM vm, RichNode node) {
     build(vm, type->getBindingPriority()),
     build(vm, type->isCopyable()),
     build(vm, type->isFeature()),
+    Identifiable(node).getId(vm),
     build(vm, type->getName().c_str()),
     build(vm,
       nodeStructuralBehaviorToString(

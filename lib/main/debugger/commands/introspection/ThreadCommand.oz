@@ -125,7 +125,7 @@ local
 
     proc {DisplayOptions}
       {DisplayFrame "Thread register types" [
-        "x" "Each thread possesses only one x register independant from the stack (no depth) that is used for local computation"
+        "x" "Each thread possesses only one x register independent from the stack (no depth) that is used for local computation"
         "y <depth> <condition>" "Threads use Y registers to save X register's values from a previous scope"
         "g <depth> <condition>" "Threads use G registers to store the program defined constants for each scope"
         "k <depth> <condition>" "Threads use K registers to access environment constants reachable at a certain scope"
@@ -151,7 +151,7 @@ local
     proc {DisplayNodes Nodes Conditions}
       {DisplayCSV
         [
-          "Name            "
+          "Id        " "Name            "
           "BindingPriority" "StructuralBehavior" "Copyable" "Transient" "Feature"
           flexible("Value")
         ]
@@ -160,6 +160,7 @@ local
         proc {$ Node ?Result} Result = {CheckConditions Conditions Node $} end
         proc {$ Node ?Result}
           case Node of node(
+            id: Id
             name: Name
             bindingPriority: BindingPriority
             structuralBehavior: StructuralBehavior
@@ -170,6 +171,7 @@ local
             value: Value
           ) then
             Result = [
+              {Int.toString Id $}
               {Atom.toString Name $}
               {Int.toString BindingPriority $}
               {Atom.toString StructuralBehavior $}
