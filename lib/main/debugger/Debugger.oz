@@ -180,6 +180,7 @@ define
           % Reachability analysis
           [] "graph" then
             \insert ./commands/reachability/GraphCommand
+            {CommandReturn}
 
           % Journal and event management
           [] "journal" then
@@ -336,6 +337,16 @@ define
 in
   skip
 end
+
+
+
+
+
+
+
+
+
+
 
 
 

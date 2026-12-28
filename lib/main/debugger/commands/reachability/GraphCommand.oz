@@ -56,7 +56,7 @@ local
               kindId: _
               generationId: _
 
-              abstraction: _
+              abstraction: Abstraction
               priority: _
 
               runnable: Runnable
@@ -65,6 +65,8 @@ local
               preempted: Preempted
               preemptible: Preemptible
             ) then
+              {Print " "#Abstraction}
+
               if Runnable then {Print " (runnable)"} end
               if Terminated then {Print " (terminated)"} end
               if Dead then {Print " (dead)"} end
@@ -102,34 +104,53 @@ local
   end
 
   proc {DisplayReachability}
-    proc {DisplayReachables Reachables}
-      case Reachables of nil then skip
-      [] pair(Key Path)|NextReachables then
-        {Print "Reacheable thread "#Key#": "}
-        {PrintReachabilityPath Path}
-        {DisplayReachables NextReachables}
-      end
-    end
+    Graph = {Boot_Introspection.getReachabilityGraph $}
+    Keys = {Record.arity Graph.threadToVariables $}
+    ReachableKeys
+    UnReachableKeys
 
-    Marks Reachables
+    
   in
-    {ComputeReachability Marks Reachables} % From Reachability.oz
-    {PrintInfo "There are "#{List.length Reachables $}#" reachable threads"}
-    {DisplayCSV [
-        "Key     "
-        flexible("Path                                                                ")
-      ]
-      Reachables
-      proc {$ Pair ?Result} Result = Pair end
-      proc {$ Pair ?Result} Result = true end
-      proc {$ Pair ?Result}
-        case Pair of pair(Key Path) then
-          Result = [
-            {Int.toString Key $}
-            {ReachabilityPathToString Path $}
+    {BFS Keys Graph ReachableKeys UnReachableKeys}
+
+    local
+      proc {Display Title PathTitle Map}
+        {PrintInfo Title}
+        {DisplayCSV
+          [
+            "Id      " "Abstraction             " "Runnable"
+            "Root    " flexible(PathTitle)
           ]
-        end
-      end}
+          {Record.arity Map $}
+          proc {$ Key ?Result} Result = Key end
+          proc {$ Key ?Result} Result = true end
+          proc {$ Key ?Result}
+            case Graph.threadsStatus.Key of state(
+              id: Id
+              abstraction: Abstraction
+              runnable: Runnable
+              ...
+            ) then
+              Path = Map.Key
+              Last = {List.last Path $}
+            in
+              Result = [
+                {Int.toString Id $}
+                {Atom.toString Abstraction $}
+                {Bool.toString Runnable $}
+                if Last == Id then "self"
+                else {Int.toString Last $} end
+                {PathToString Path $}
+              ]
+            end
+          end}
+      end
+    in
+      {Display "Reachable thread nodes" "Shortest path               "
+        ReachableKeys}
+      {Display "Unreachable thread nodes" "Longest path               "
+        UnReachableKeys}
+    end
   end
 in
   case Arguments of nil then
