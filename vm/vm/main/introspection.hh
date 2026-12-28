@@ -46,7 +46,11 @@ template<class Value>
 UnstableNode Introspection::build(VM vm, Value value) {
   // If there are not build() defined for Value inside Introspection
   // then go look outside if there exists one.
-  return mozart::build(vm, value);
+
+  if constexpr (std::is_same_v<Runnable*, Value>)
+    return buildThreadState(vm, static_cast<Runnable*>(value));
+  else
+    return mozart::build(vm, value);
 }
 
 /* ========== VM state ========== */
@@ -330,6 +334,19 @@ Runnable* Introspection::getThread(VM vm, size_t id) {
 
 RunnableList& Introspection::getThreads(VM vm) {
   return vm->threads;
+}
+
+UnstableNode Introspection::buildThreadsMap(VM vm, RunnableList& threads) {
+  using iterator = RunnableList::iterator;
+
+  Map<Id, Runnable*> map;
+
+  for (iterator iter = threads.begin(); iter != threads.end(); ++iter) {
+    Runnable* runnable = *iter;
+    map.emplace(runnable->getId(), runnable);
+  }
+
+  return buildMap(vm, map);
 }
 
 /* ========== Threads executers ========== */

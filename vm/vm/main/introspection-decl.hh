@@ -259,6 +259,9 @@ public:
   inline
   RunnableList& getThreads(VM vm);
 
+  static inline
+  UnstableNode buildThreadsMap(VM vm, RunnableList& threads);
+
 public:
   /* ========== Threads executers ========== */
 

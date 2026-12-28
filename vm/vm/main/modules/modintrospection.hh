@@ -158,6 +158,16 @@ public:
     static void call(VM vm, In fromNode, In toNode, Out result);
   };
 
+  class GetThreadsMap: public Builtin<GetThreadsMap> {
+  public:
+    GetThreadsMap(): Builtin("getThreadsMap") {}
+
+    static void call(VM vm, Out result) {
+      result = Introspection::buildThreadsMap(vm,
+        vm->getIntrospection().getThreads(vm));
+    }
+  };
+
   // Thread counters
 
   class GetActiveThreadsCount: public Builtin<GetActiveThreadsCount> {
