@@ -68,6 +68,7 @@ define
         generationId: GenerationId
 
         abstraction: Abstraction
+        abstractionId: AbstractionId
         priority: Priority
 
         runnable: _
@@ -76,7 +77,7 @@ define
         preempted: _
         preemptible: Preemptible
       ) then
-        {Print "[T:"#Id#" K:"#KindId#" G:"#GenerationId#"] "#Abstraction#" ("#Priority#")"}
+        {Print "[T:"#Id#" K:"#KindId#" G:"#GenerationId#"] "#Abstraction#"("#AbstractionId#") ("#Priority#")"}
         if {Not Preemptible $} then
           {Print "(non-preemptible)"}
         end
@@ -85,12 +86,12 @@ define
     end
 
     proc {Preempt}
-      local
-        NextThread = {Boot_Introspection.getNextScheduledThread false $}
-      in
-        if NextThread == none then {PrintWarning "No remaining threads to execute"}
-        else {PrintCompactedThread NextThread} end
-      end
+      % local
+      %   NextThread = {Boot_Introspection.getNextScheduledThread false $}
+      % in
+      %   if NextThread == none then {PrintWarning "No remaining threads to execute"}
+      %   else {PrintCompactedThread NextThread} end
+      % end
 
       {Boot_Thread.preempt This}
     end
@@ -337,6 +338,12 @@ define
 in
   skip
 end
+
+
+
+
+
+
 
 
 

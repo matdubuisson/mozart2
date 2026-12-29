@@ -2,8 +2,8 @@ local
   proc {DisplayOptions}
     {DisplayFrame "Variable command options" [
       "<identity> state" "display the state of the specified variable"
-      "TODO <identity> candidates" "display the candidates of the specified variable"
-      "TODO <identity> pendings" "display the pendings of the specified variable"
+      "<identity> candidates" "display the candidates of the specified variable"
+      "<identity> pendings" "display the pendings of the specified variable"
     ]}
   end
   
@@ -31,7 +31,7 @@ local
 
         "Candidates count" {List.length Candidates $}
         "Candidates" {ListToString Candidates $}
-        "Pendings count" {List.length Candidates $}
+        "Pendings count" {List.length Pendings $}
         "Pendings" {ListToString Pendings $}
 
         "Value" {Atom.toString Value $}

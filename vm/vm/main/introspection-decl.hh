@@ -259,6 +259,9 @@ public:
   inline
   RunnableList& getThreads(VM vm);
 
+  inline
+  StableNode* getThreadAbstraction(VM vm, Runnable* runnable);
+
   static inline
   UnstableNode buildThreadsMap(VM vm, RunnableList& threads);
 

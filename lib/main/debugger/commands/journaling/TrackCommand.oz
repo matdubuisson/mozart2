@@ -1,7 +1,7 @@
 local
   proc {DisplayOptions}
     {DisplayFrame "Track command options" [
-      "runnable <created|updated|collected|scheduled|unscheduled|rescheduled> <authorId|none> <victimIds>" "add a new tracking rule detecting some runnables/threads activities"
+      "runnable <created|updated|collected|scheduled|unscheduled|rescheduled|calling> <authorId|none> <victimIds>" "add a new tracking rule detecting some runnables/threads activities"
       "variable <created|collected|needed|waited|bound> <authorId|none> <victimIds>" "add a new tracking rule detecting some variables activities"
     ]}
   end

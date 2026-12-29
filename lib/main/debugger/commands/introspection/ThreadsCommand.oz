@@ -15,7 +15,7 @@ local
         "Id      " "KindId  " "GenerationId" % Ids
         "Priority" % Importance
         "Runnable" "Terminated" "Dead " "Preempted" "Preemptible" % State
-        flexible("Abstraction")
+        "AbstractionId" flexible("Abstraction")
       ]
       Threads
       proc {$ Thread ?Record} Record = {Boot_Introspection.getThreadState Thread $} end
@@ -27,6 +27,7 @@ local
           generationId: GenerationId
 
           abstraction: Abstraction
+          abstractionId: AbstractionId
           priority: Priority
 
           runnable: Runnable
@@ -48,6 +49,7 @@ local
             {Bool.toString Preempted $}
             {Bool.toString Preemptible $}
 
+            {Int.toString AbstractionId $}
             {Atom.toString Abstraction $}
           ]
         end

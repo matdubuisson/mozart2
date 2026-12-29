@@ -21,6 +21,7 @@ local
       generationId: GenerationId
 
       abstraction: Abstraction
+      abstractionId: AbstractionId
       priority: Priority
 
       runnable: Runnable
@@ -34,6 +35,7 @@ local
         "Kind Id" KindId
         "Generation Id" GenerationId
 
+        "AbstractionId" AbstractionId
         "Abstraction" Abstraction
         "Priority" Priority
 

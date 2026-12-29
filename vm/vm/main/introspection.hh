@@ -201,21 +201,28 @@ UnstableNode Introspection::buildThreadState(VM vm, Runnable* runnable) {
   }
 
   UnstableNode abstraction;
+  UnstableNode abstractionId;
   if (Thread* thread = dynamic_cast<Thread*>(runnable)) {
     if (!thread->stack.empty()) {
       StableNode* node = thread->stack.front().abstraction;
       assert(node != nullptr);
       atom_t printName;
       UnstableNode debugData;
-      Callable(*node).getDebugInfo(vm, printName, debugData);
+      Callable callable = Callable(*node);
+      abstractionId = build(vm, callable.getId(vm));
+      callable.getDebugInfo(vm, printName, debugData);
       abstraction = build(vm, printName);
     } else abstraction = build(vm, "none");
-  } else abstraction = build(vm, "none");
+  } else {
+    abstractionId = build(vm, SIZE_MAX);
+    abstraction = build(vm, "none");
+  }
 
   return buildRecord(vm,
     buildArity(vm,
       "state",
       "abstraction",
+      "abstractionId",
       "dead",
       "generationId",
       "id",
@@ -227,6 +234,7 @@ UnstableNode Introspection::buildThreadState(VM vm, Runnable* runnable) {
       "terminated"
     ),
     abstraction,
+    abstractionId,
     isDead,
     generationId,
     id,
@@ -335,6 +343,16 @@ Runnable* Introspection::getThread(VM vm, size_t id) {
 RunnableList& Introspection::getThreads(VM vm) {
   return vm->threads;
 }
+
+StableNode* Introspection::getThreadAbstraction(VM vm, Runnable* runnable) {
+  if (Thread* thread = dynamic_cast<Thread*>(runnable)) {
+    if (thread->stack.empty())
+      return nullptr;
+    else
+      return thread->stack.front().abstraction;
+  } else return nullptr;
+}
+
 
 UnstableNode Introspection::buildThreadsMap(VM vm, RunnableList& threads) {
   using iterator = RunnableList::iterator;

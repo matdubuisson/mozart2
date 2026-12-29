@@ -57,6 +57,7 @@ local
               generationId: _
 
               abstraction: Abstraction
+              abstractionId: AbstractionId
               priority: _
 
               runnable: Runnable
@@ -65,7 +66,7 @@ local
               preempted: Preempted
               preemptible: Preemptible
             ) then
-              {Print " "#Abstraction}
+              {Print " "#Abstraction#"("#AbstractionId#")"}
 
               if Runnable then {Print " (runnable)"} end
               if Terminated then {Print " (terminated)"} end
@@ -118,8 +119,8 @@ local
         {PrintInfo Title}
         {DisplayCSV
           [
-            "Id      " "Abstraction             " "Runnable"
-            "Root    " flexible(PathTitle)
+            "Id      " "Runnable" "AbstractionId" "Abstraction             "
+            "RootId  " flexible(PathTitle)
           ]
           {Record.arity Map $}
           proc {$ Key ?Result} Result = Key end
@@ -128,6 +129,7 @@ local
             case Graph.threadsStatus.Key of state(
               id: Id
               abstraction: Abstraction
+              abstractionId: AbstractionId
               runnable: Runnable
               ...
             ) then
@@ -136,8 +138,9 @@ local
             in
               Result = [
                 {Int.toString Id $}
-                {Atom.toString Abstraction $}
                 {Bool.toString Runnable $}
+                {Int.toString AbstractionId $}
+                {Atom.toString Abstraction $}
                 if Last == Id then "self"
                 else {Int.toString Last $} end
                 {PathToString Path $}
