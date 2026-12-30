@@ -94,12 +94,12 @@ define
     end
 
     proc {Preempt}
-      % local
-      %   NextThread = {Boot_Introspection.getNextScheduledThread false $}
-      % in
-      %   if NextThread == none then {PrintWarning "No remaining threads to execute"}
-      %   else {PrintCompactedThread NextThread} end
-      % end
+      local
+        NextThread = {Boot_Introspection.getNextScheduledThread false $}
+      in
+        if NextThread == none then {PrintWarning "No remaining threads to execute"}
+        else {PrintCompactedThread NextThread} end
+      end
 
       {Boot_Thread.preempt This}
     end
