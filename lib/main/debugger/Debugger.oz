@@ -62,26 +62,34 @@ define
     \insert Reachability
 
     proc {PrintCompactedThread Thread}
-      case {Boot_Introspection.getThreadState Thread $} of state(
-        id: Id
-        kindId: KindId
-        generationId: GenerationId
+      if {Boot_Scheduler.isGCDone $} then
+        {PrintWarning "GC DONE"}
+      end
 
-        abstraction: Abstraction
-        abstractionId: AbstractionId
-        priority: Priority
+      if {Boot_Scheduler.isGCReady $} then
+        {PrintWarning "GC READY"}
+      else
+        case {Boot_Introspection.getThreadState Thread $} of state(
+          id: Id
+          kindId: KindId
+          generationId: GenerationId
 
-        runnable: _
-        terminated: _
-        dead: _
-        preempted: _
-        preemptible: Preemptible
-      ) then
-        {Print "[T:"#Id#" K:"#KindId#" G:"#GenerationId#"] "#Abstraction#"("#AbstractionId#") ("#Priority#")"}
-        if {Not Preemptible $} then
-          {Print "(non-preemptible)"}
+          abstraction: Abstraction
+          abstractionId: AbstractionId
+          priority: Priority
+
+          runnable: _
+          terminated: _
+          dead: _
+          preempted: _
+          preemptible: Preemptible
+        ) then
+          {Print "[T:"#Id#" K:"#KindId#" G:"#GenerationId#"] "#Abstraction#"("#AbstractionId#") ("#Priority#")"}
+          if {Not Preemptible $} then
+            {Print "(non-preemptible)"}
+          end
+          {PrintLn ""}
         end
-        {PrintLn ""}
       end
     end
 
@@ -257,14 +265,6 @@ define
 
     % if DebuggerGUIAgent \= none then
     %   {Boot_Scheduler.setOnlySystemExecutionMode}
-    % end
-
-    % if {Boot_Scheduler.isGCReady $} then
-    %   {PrintWarning "GC READY"}
-    % end
-
-    % if {Boot_Scheduler.isGCDone $} then
-    %   {PrintWarning "GC DONE"}
     % end
 
     % {Boot_System.printRepr ExecutionMode false true}
